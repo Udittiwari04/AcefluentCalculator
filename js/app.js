@@ -1,7 +1,7 @@
 /* AceFluent calculator page. All cost maths lives in model.js (window.ACE). */
 (function () {
   "use strict";
-  const A = window.ACE, KEY = "acefluent-calc-v5";
+  const A = window.ACE, KEY = "acefluent-calc-v7";
   const clone = o => JSON.parse(JSON.stringify(o));
   const UI0 = { mode: "team", cutMode: "auto", manual: {}, cN: 1000, cPlan: "core", cPay: "year", cCurrent: "" };
   let S = clone(A.DEFAULTS), ui = clone(UI0);
@@ -78,16 +78,27 @@
     ["fx", "Rupees per US dollar", "Cloud bills are in dollars", 1, 500],
     ["cloudGst", "GST on AWS and AssemblyAI bills (%)", "18% is charged. Set 0 if the company claims it back as input tax credit", 0, 50]
   ]);
-  const M0 = A.USAGE.measured;
-  field("useInputs", [
-    ["active", "Students who actually use it (% of onboarded)", `Measured: ${M0.active}% (1,032 of 1,465 real students)`, 0, 100, () => S.active, v => { S.active = v; S.usage = "custom"; }],
-    ...Object.entries(A.USE_LABELS).map(([k, l]) => ["u-" + k, `${l}: % of plan used`, `Measured: ${M0.use[k]}% per active student`, 0, 100, () => S.use[k], v => { S.use[k] = v; S.usage = "custom"; }])
-  ]);
   bind("newStudents", () => S.newStudents, v => S.newStudents = Math.round(v), 0, 200000);
   bind("newStudentsR", () => Math.min(30000, S.newStudents), v => S.newStudents = Math.round(v), 0, 200000);
   bind("collegeSize", () => S.collegeSize, v => S.collegeSize = Math.max(50, Math.round(v)), 1, 20000);
   bind("startStudents", () => S.startStudents, v => S.startStudents = Math.round(v), 0, 200000);
   bind("costTarget", () => S.costTarget, v => S.costTarget = v, 1, 100000);
+  bind("fxQuick", () => S.fx, v => { S.fx = v; $("fxNote").textContent = ""; }, 1, 500);
+  $("fxLive").onclick = async () => {
+    $("fxNote").textContent = "Fetching live USD to INR rate…";
+    try {
+      const res = await fetch("https://open.er-api.com/v6/latest/USD");
+      const data = await res.json();
+      const rate = data && data.rates && data.rates.INR;
+      if (isFinite(rate) && rate > 1) {
+        S.fx = Math.round(rate * 100) / 100;
+        $("fxNote").textContent = `Updated to live market rate: $1 = ₹${S.fx}`;
+        sync(); render();
+      } else throw new Error("Missing INR rate");
+    } catch {
+      $("fxNote").textContent = "Could not reach live FX API (offline or blocked) — enter the rate manually.";
+    }
+  };
   bind("cN", () => ui.cN, v => ui.cN = Math.max(50, Math.round(v)), 1, 20000);
   bind("cNR", () => Math.min(5000, ui.cN), v => ui.cN = Math.round(v), 50, 20000);
   $("cCurrent").addEventListener("input", e => { ui.cCurrent = e.target.value; render(); });
@@ -122,12 +133,17 @@
   }
 
   function renderTeam() {
+    if (![50, 60, 70, 80, 90, 100].includes(S.active)) S.active = 100;
+    S.use = { ...A.USAGE.full.use }; S.usage = S.active === 100 ? "full" : "custom";
     const n = N(), p = S.plan, P = A.plan(p), b = A.breakdown(p, S, n), be = A.breakEven(p, S);
     seg("planSeg", A.PLANS.map(x => [x.id, `${x.name} ₹${num(S.prices[x.id])}`]), p, v => S.plan = v);
-    seg("usageSeg", [["measured", "Measured use"], ["full", "Full use (worst case)"], ["custom", "Custom"]], S.usage, v => { S.usage = v; const u = A.USAGE[v]; if (u) { S.active = u.active; S.use = { ...u.use }; } });
+    seg("usageSeg", [[50, "50%"], [60, "60%"], [70, "70%"], [80, "80%"], [90, "90%"], [100, "100% (worst case)"]], S.active, v => { S.active = +v; S.use = { ...A.USAGE.full.use }; S.usage = S.active === 100 ? "full" : "custom"; });
     const act = S.active / 100;
-    $("usageLine").innerHTML = S.usage === "full" ? "Every student uses every part of the plan. Use this to check the worst case." : `${S.active}% of students actually use AceFluent, and they use ${S.use.tests}% of their test quota and ${S.use.practice}% of practice${S.usage === "measured" ? " (measured this semester)" : ""}. Colleges still pay for every student.`;
-    $("useNote").innerHTML = `<div class="info">Real AI cost per paying student a year: <b>${inr(Object.values(A.aiYear(p, S)).reduce((a, c) => a + c, 0))}</b>, against ${inr(Object.values(A.aiFull(p, S)).reduce((a, c) => a + c, 0))} if every student used the whole ${P.name} plan. Demo and internal accounts are not counted. Real students have not used group discussion or Story Relay yet (every session so far was a demo), so their measured use is 0; raise them when colleges start, or check "Full use (worst case)".</div>`;
+    $("usageLine").innerHTML = S.active === 100
+      ? "<b>100% (worst case):</b> every student is active and uses 100% of every quota (tests, retakes, practice, quizzes, GD, Story Relay)."
+      : `<b>${S.active}% website usage:</b> ${S.active}% of onboarded students use 100% of the website (${S.active}% server load &amp; ${S.active}% of full AI cost). Colleges still pay for all students.`;
+    const aiCur = Object.values(A.aiYear(p, S)).reduce((a, c) => a + c, 0), aiMax = Object.values(A.aiFull(p, S)).reduce((a, c) => a + c, 0);
+    $("useNote").innerHTML = `<div class="info">${S.active}% usage AI cost per paying student a year on ${P.name}: <b>${inr(aiCur)}</b>${S.active < 100 ? ` (against ${inr(aiMax)} at 100% worst case)` : ""}.</div>`;
     seg("offerSeg", A.OFFERS.map(o => [o.id, o.off ? `${o.name} −${o.off}%` : o.name]), S.offer, v => S.offer = v);
     seg("srvSeg", Object.entries(A.SERVERS).map(([k, v]) => [k, v.name]), S.servers, v => S.servers = v);
     seg("modelSeg", Object.entries(A.MODELS).map(([k, v]) => [k, v.name]), S.model, v => S.model = v);
@@ -135,6 +151,7 @@
     seg("cutSeg", [["auto", "Automatic plan"], ["manual", "My own cuts"]], ui.cutMode, v => { if (v === "manual" && !anyCut(ui.manual)) ui.manual = { ...A.autoCuts(S.plan, S, N(), S.costTarget).cuts }; ui.cutMode = v; });
     chips("newChips", [2000, 5000, 10000, 20000], S.newStudents, v => S.newStudents = v);
     chips("sizeChips", [250, 500, 1000, 2000], S.collegeSize, v => S.collegeSize = v);
+    chips("fxChips", [85, 90, 93, 95], S.fx, v => { S.fx = v; $("fxNote").textContent = ""; }, v => "₹" + v);
     chips("targetChips", [199, 249, 299, 349], S.costTarget, v => S.costTarget = v, v => "₹" + v);
 
     // Step 1: pace and the answer
@@ -164,13 +181,17 @@
     let h = "", g = "";
     b.items.forEach(i => {
       if (i.group !== g) { g = i.group; const gv = groups.find(x => x.g === g).v; h += `<div class="grp"><span>${A.GROUPS[g]}</span><span>${inr(gv)} (${pct(gv, b.price)})</span></div>`; }
-      h += `<div class="rc"><div class="n">${i.label}<span class="d">${i.what}</span></div><div class="t"><i style="width:${Math.min(100, i.value / b.price * 100)}%;background:${GCOL[i.group]}"></i></div><div class="a">${i.value < 10 ? inr2(i.value) : inr(i.value)}<small>${(i.value / b.price * 100).toFixed(1)}% of price</small></div></div>`;
+      h += `<div class="rc"><div class="n">${i.label}<span class="d">${i.what}</span></div><div class="t"><i style="width:${b.price > 0 ? Math.min(100, i.value / b.price * 100) : 0}%;background:${GCOL[i.group]}"></i></div><div class="a">${i.value < 10 ? inr2(i.value) : inr(i.value)}<small>${b.price > 0 ? (i.value / b.price * 100).toFixed(1) : "0.0"}% of price</small></div></div>`;
     });
     $("receipt").innerHTML = h;
     let note = "";
     if (b.topup > 0) note += `<div class="info">The minimum fee applies: a ${num(S.collegeSize)}-student college pays at least ${inr(S.minFee)} a year, so the price per student rises to ${inr(b.price)}.</div>`;
     if (b.profit < 0 && b.off) { const atList = A.breakdown(p, { ...S, offer: "list" }, n); note += `<div class="warn">The ${b.off}% discount turns this into a loss. At list price we would keep ${inr(atList.profit)} per student. Give extra value (a free first semester, free faculty training) instead of a lower price.</div>`; }
     else if (b.profit < 0) note += `<div class="warn">We lose money at ${num(n)} students. ${isFinite(be) ? `We break even at ${num(be)} students (${when(A.monthsTo(be, S))}). ` : ""}Use the cost target planner below to see what to cut.</div>`;
+    if (S.servers !== "large") {
+      const bHA = A.breakdown(p, { ...S, servers: "large" }, n), beHA = A.breakEven(p, { ...S, servers: "large" });
+      note += `<div class="info"><b>Production-grade Multi-AZ comparison (${S.active}% usage):</b> Cost is <b>${inr(bHA.cost)}/yr</b> (${bHA.profit >= 0 ? `+${inr(bHA.profit)}` : `−${inr(-bHA.profit)}`} profit, break-even ${isFinite(beHA) ? num(beHA) : "none"} students).</div>`;
+    }
     $("dealNote").innerHTML = note;
 
     // Step 2: budget totals and cloud
@@ -201,9 +222,8 @@
 
   // Servers needed by student count, priced from AWS Mumbai rates, checked against the real bill.
   const WASTE = [
-    ["Delete the stopped backup database", "acefluent-dev-testing-backup restarts itself after 7 days; November billed 2 databases. Snapshot it first.", 20.5, "Needs CTO approval (data deletion)"],
     ["Move the database and RTC server to Graviton (t4g)", "Same performance class, lower hourly price", 7.3, "Short maintenance window"],
-    ["Make the database private and release idle public IPs", "Each public IPv4 address costs $3.65 a month; also closes a security hole", 7.3, "Low"],
+    ["Make the database private (closes public DB IPv4)", "Saves $3.65/mo public IPv4 on DB and improves security (already deleted stopped backup DB & idle RTC EIP)", 3.65, "Low"],
     ["Run the API on ARM (Graviton) Fargate", "About 20% cheaper per vCPU and GB", 7.6, "Rebuild the Docker image for ARM"],
     ["Switch Redis to Valkey", "Same API, 20% cheaper node", 2.9, "Low"],
     ["Start the RTC server only for scheduled group discussions", "It is a full server; it costs money every hour it runs", 3.6, "Needs a start/stop schedule"]
@@ -215,7 +235,7 @@
       `<div class="row total"><div>AWS bill a month, before GST<small class="share">With 15% exam-day buffer${S.cloudGst ? ` and ${S.cloudGst}% GST` : ""}: ${r(t.total * A.BUF * k)}</small></div><div class="v">${r(t.total)}</div></div>`;
     const M = A.MEASURED, model = A.tierCost(A.TIERS[0], false).total;
     $("measured").innerHTML = `<div class="ok"><b>Checked against the real bill.</b> ${M.month}: AWS charged $${M.usd.toFixed(2)} + $${M.gst.toFixed(2)} GST for ${num(M.students)} real students plus ${M.demo} demo accounts (${r(M.usd)} a month, ${inr(M.usd * fx * 12 / M.students)} per student a year before GST). This calculator's "Pilot" setup gives $${model.toFixed(2)}, within ${Math.abs(Math.round((model - M.usd) / M.usd * 100))}%.</div>`;
-    $("tierSub").textContent = `${A.SERVERS[S.servers].name}. Monthly AWS bill for each size (students onboarded, with ${A.USAGE.measured.active}% of them active as measured; more active students need a bigger size sooner), in rupees at ₹${fx} per dollar. The last two columns include the 15% exam-day buffer${S.cloudGst ? ` and ${S.cloudGst}% GST` : ""}.`;
+    $("tierSub").textContent = `${A.SERVERS[S.servers].name}. Monthly AWS bill for each size (${S.active}% of students active), in rupees at ₹${fx} per dollar. The last two columns include the 15% exam-day buffer${S.cloudGst ? ` and ${S.cloudGst}% GST` : ""}.`;
     $("tierTbl").innerHTML = `<thead><tr><th>Students up to</th><th>Setup</th><th>API servers</th><th>AI workers</th><th>Database</th><th>Redis</th><th>GD server</th><th>Other</th><th>Bill a month<br>before GST</th><th>All-in<br>a month</th><th>Per student<br>a year</th></tr></thead><tbody>` +
       A.TIERS.map(T => { const c = A.tierCost(T, S.servers === "large"), L = i => r(c.lines[i].usd), all = c.total * A.BUF * k * fx;
         const others = c.lines[4].usd + c.lines[5].usd + c.lines[7].usd, cur = (A.TIERS.find(x => load <= x.upTo) || {}).upTo === T.upTo;
@@ -229,13 +249,13 @@
   function renderGrowth(p, P, n, b, be) {
     drawChart(p, n, b, be);
     const y = A.yearOne(p, S), perMonth = S.newStudents / 12;
-    $("yearSub").textContent = `${P.name} plan, ${num(S.newStudents)} new students joining evenly (${num(perMonth)} a month), starting from ${num(S.startStudents)}. Spending includes team, office, marketing, support and cloud.`;
+    $("yearSub").textContent = `${P.name} plan, ${num(S.newStudents)} new students joining evenly (${num(perMonth)} a month), starting from ${num(S.startStudents)} at ${S.active}% usage. Spending includes team, office, marketing, support and cloud.`;
     $("yearTiles").innerHTML = [["Money earned", inrS(y.earned), "for the months students are served"], ["Total spending", inrS(y.spend), "everything, all 12 months"], ["Profit in year one", inrS(y.profit), y.profit >= 0 ? "after every cost" : "loss in year one"], ["Cash collected", inrS(y.cash), S.pay === "year" ? "colleges pay the year upfront" : "colleges pay each semester"], ["First month in profit", isFinite(y.firstProfitMonth) ? `Month ${y.firstProfitMonth}` : "Not in year one", "monthly earnings beat monthly spending"]]
       .map(([a, v, d]) => `<div><span>${a}</span><b>${v}</b><span>${d}</span></div>`).join("");
     $("yearTbl").innerHTML = `<thead><tr><th>Month</th><th>Students</th><th>Colleges</th><th>Earned</th><th>Spent</th><th>Profit</th><th>Running total</th></tr></thead><tbody>` +
       y.rows.map(r => `<tr class="${r.m === y.firstProfitMonth ? "me" : ""}"><td>Month ${r.m}</td><td>${num(r.active)}</td><td>${r.colleges.toFixed(1)}</td><td>${inr(r.earned)}</td><td>${inr(r.spend)}</td><td class="${r.profit < 0 ? "neg" : "pos"}">${inr(r.profit)}</td><td class="${r.cum < 0 ? "neg" : ""}">${inr(r.cum)}</td></tr>`).join("") + "</tbody>";
-    $("planSub").textContent = `At ${num(n)} students on AceFluent, colleges of ${num(S.collegeSize)}, ${(A.OFFERS.find(o => o.id === S.offer) || A.OFFERS[0]).name.toLowerCase()}. Suggested price gives ${S.targetProfit}% profit.`;
-    $("planTbl").innerHTML = `<thead><tr><th>Plan</th><th>Price</th><th>Our cost</th><th>Profit per<br>student</th><th>Profit %</th><th>Profit a year<br>at ${num(n)}</th><th>Break-even<br>students</th><th>Reached</th><th>Suggested<br>price</th></tr></thead><tbody>` +
+    $("planSub").textContent = `At ${num(n)} students on AceFluent (${S.active}% usage), colleges of ${num(S.collegeSize)}, ${(A.OFFERS.find(o => o.id === S.offer) || A.OFFERS[0]).name.toLowerCase()}. Suggested price gives ${S.targetProfit}% profit.`;
+    $("planTbl").innerHTML = `<thead><tr><th>Plan</th><th>Price</th><th>Our cost<br>(${S.active}% use)</th><th>Profit per<br>student</th><th>Profit %</th><th>Profit a year<br>at ${num(n)}</th><th>Break-even<br>students</th><th>Reached</th><th>Suggested<br>price</th></tr></thead><tbody>` +
       A.PLANS.map(x => {
         const y2 = A.breakdown(x.id, S, n), b2 = A.breakEven(x.id, S), sug = suggest(x.id, n);
         return `<tr class="${x.id === p ? "me" : ""}"><td>${x.name}</td><td>${inr(y2.price)}</td><td>${inr(y2.cost)}</td><td class="${y2.profit < 0 ? "neg" : "pos"}">${inr(y2.profit)}</td><td>${pct(y2.profit, y2.price)}</td><td class="${y2.profit < 0 ? "neg" : ""}">${inrS(y2.profit * n)}</td><td>${isFinite(b2) ? num(b2) : "–"}</td><td>${isFinite(b2) ? when(A.monthsTo(b2, S)) : "–"}</td><td>${isFinite(sug) ? inr(sug) : "–"}</td></tr>`;
@@ -243,7 +263,7 @@
   }
   // Lowest list price (ending in 9) that gives the target profit at n students.
   function suggest(id, n) {
-    for (let L = 99; L <= 20000; L += 10) { const s2 = { ...S, prices: { ...S.prices, [id]: L } }, y = A.breakdown(id, s2, n); if (y.profit >= y.price * S.targetProfit / 100 && y.price > 0) return L; }
+    for (let L = 99; L <= 100000; L += 10) { const s2 = { ...S, prices: { ...S.prices, [id]: L } }, y = A.breakdown(id, s2, n); if (y.profit >= y.price * S.targetProfit / 100 && y.price > 0) return L; }
     return NaN;
   }
 
@@ -356,7 +376,7 @@
       .map(([v, a, d]) => `<div><b>${typeof v === "number" ? num(v) : v}</b><span>${a}</span><span>${d}</span></div>`).join("");
     $("cPlans").innerHTML = A.PLANS.map(x => {
       const y = A.price(x.id, sc, n), q = A.entitlements(x.id, sc);
-      return `<button type="button" class="plan${x.id === ui.cPlan ? " on" : ""}" data-v="${x.id}" aria-pressed="${x.id === ui.cPlan}"><h3>${x.name}</h3><div class="tag">${x.tag}</div><ul><li>${q.tests} CEFR tests a year (+${q.retakes} retakes)</li><li>${q.speaking} speaking + ${q.writing} writing practices a year</li><li>${q.gd} group discussions, ${q.relay} Story Relay sessions</li><li>${q.levelUp + q.classTests} quizzes and class tests</li><li>All courses, certificates and analytics</li></ul><div class="pr">${inr(y.price)}</div>${y.price < y.list ? `<div class="was">${inr(y.list)} list</div>` : ""}<div class="tag">per student a year, ${inr2(y.price / 365)} a day</div></button>`;
+      return `<button type="button" class="plan${x.id === ui.cPlan ? " on" : ""}" data-v="${x.id}" aria-pressed="${x.id === ui.cPlan}"><h3>${x.name}</h3><div class="tag">${x.tag}</div><ul><li>${q.tests} CEFR tests a year (+${q.retakes} retakes)</li><li>${q.speaking} speaking + ${q.writing} writing practices a year</li><li>${q.gd} group discussions, ${q.relay} Story Relay sessions</li><li>${q.levelUp + q.classTests} quizzes and class tests</li><li>All courses, certificates and analytics</li></ul><div class="pr">${inr(y.price)}</div>${y.price < y.list ? `<div class="was">${inr(y.list)} list</div>` : ""}<div class="tag">per student a year, ${inr2(y.price / 365)} a day${y.topup > 0 ? " (min college fee)" : ""}</div></button>`;
     }).join("");
     $("cPlans").querySelectorAll(".plan").forEach(el => el.onclick = () => { ui.cPlan = el.dataset.v; render(); });
   }

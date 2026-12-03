@@ -1,212 +1,294 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
-<title>AceFluent Cost and Pricing Calculator</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title>AceFluent Cost and Pricing Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
-<header class="bar">
-  <div class="brand">AceFluent <span>cost and pricing calculator</span></div>
-  <div class="seg" id="modeSeg" aria-label="Who is this view for"></div>
-</header>
+  <header class="bar">
+    <div class="brand">AceFluent <span>cost and pricing calculator</span></div>
+    <div class="seg" id="modeSeg" aria-label="Who is this view for"></div>
+  </header>
 
-<!-- ======================= TEAM VIEW (internal) ======================= -->
-<main id="teamView">
-  <div class="top">
-    <section class="band field">
-      <p class="step">Step 1</p>
-      <h1>Our target this year</h1>
-      <p class="lede">Set how many students we will onboard this year. Everything below is worked out from this. Rupees, without GST.</p>
-      <div class="pick"><label for="newStudents">New students to onboard this year</label>
-        <div class="cnt"><input id="newStudents" type="number" min="0" max="200000" step="100" inputmode="numeric"><input id="newStudentsR" type="range" min="0" max="30000" step="500" aria-label="New students this year"></div>
-        <div class="chips" id="newChips"></div></div>
-      <div class="pick"><label for="collegeSize">Students in a typical college</label>
-        <div class="cnt"><input id="collegeSize" type="number" min="50" max="20000" step="50" inputmode="numeric"></div>
-        <div class="chips" id="sizeChips"></div></div>
-      <div class="pick"><label for="startStudents">Students already on AceFluent today</label>
-        <div class="cnt"><input id="startStudents" type="number" min="0" max="200000" step="50" inputmode="numeric"></div></div>
-      <div class="pick"><span class="lb">How much students really use it</span><div class="seg" id="usageSeg"></div>
-        <p class="pace" id="usageLine" style="border:0;padding-top:6px;margin-top:4px"></p></div>
-      <div class="pick"><span class="lb">Plan we sell most</span><div class="seg" id="planSeg"></div></div>
-      <div class="pick"><span class="lb">Price offer</span><div class="seg" id="offerSeg"></div></div>
-      <p class="pace" id="pace"></p>
+  <!-- ======================= TEAM VIEW (internal) ======================= -->
+  <main id="teamView">
+    <div class="top">
+      <section class="band field">
+        <p class="step">Step 1</p>
+        <h1>Our target this year</h1>
+        <p class="lede">Set how many students we will onboard this year. Everything below is worked out from this.
+          Rupees, without GST.</p>
+        <div class="pick"><label for="newStudents">New students to onboard this year</label>
+          <div class="cnt"><input id="newStudents" type="number" min="0" max="200000" step="100"
+              inputmode="numeric"><input id="newStudentsR" type="range" min="0" max="30000" step="500"
+              aria-label="New students this year"></div>
+          <div class="chips" id="newChips"></div>
+        </div>
+        <div class="pick"><label for="collegeSize">Students in a typical college</label>
+          <div class="cnt"><input id="collegeSize" type="number" min="50" max="20000" step="50" inputmode="numeric">
+          </div>
+          <div class="chips" id="sizeChips"></div>
+        </div>
+        <div class="pick"><label for="startStudents">Students already on AceFluent today</label>
+          <div class="cnt"><input id="startStudents" type="number" min="0" max="200000" step="50" inputmode="numeric">
+          </div>
+        </div>
+        <div class="pick"><span class="lb">How much students really use it</span>
+          <div class="seg" id="usageSeg"></div>
+          <p class="pace" id="usageLine" style="border:0;padding-top:6px;margin-top:4px"></p>
+        </div>
+        <div class="pick"><span class="lb">Plan we sell most</span>
+          <div class="seg" id="planSeg"></div>
+        </div>
+        <div class="pick"><span class="lb">Price offer</span>
+          <div class="seg" id="offerSeg"></div>
+        </div>
+        <div class="pick"><label for="fxQuick">USD to INR rate (₹ per $1)</label>
+          <div class="cnt"><input id="fxQuick" type="number" min="1" max="500" step="0.1" inputmode="decimal"><button
+              class="chip" id="fxLive" type="button">Fetch live rate</button></div>
+          <div class="chips" id="fxChips"></div><small id="fxNote"
+            style="display:block;font-size:12px;margin-top:4px;opacity:.85"></small>
+        </div>
+        <p class="pace" id="pace"></p>
+      </section>
+      <section class="band">
+        <h2>The answer</h2>
+        <p class="answer" id="answer"></p>
+        <div class="kpis">
+          <div>
+            <div class="big" id="kCost"></div><span>our cost for one student a year</span>
+          </div>
+          <div>
+            <div class="big" id="kProfit"></div><span id="kProfitL"></span>
+          </div>
+          <div>
+            <div class="big" id="kYear"></div><span id="kYearL"></span>
+          </div>
+          <div>
+            <div class="big" id="kBE"></div><span id="kBEL"></span>
+          </div>
+        </div>
+        <h3 class="h3" id="stackTitle"></h3>
+        <div class="stack" id="stack" role="img"></div>
+        <div class="legend" id="stackLegend"></div>
+        <div id="receipt"></div>
+        <div id="dealNote"></div>
+      </section>
+    </div>
+
+    <section class="band alt">
+      <div class="wrap">
+        <p class="step">Step 2</p>
+        <h2>What AceFluent really costs</h2>
+        <p class="sub">Every amount is editable. Type your real numbers and the whole page updates.</p>
+        <div class="two">
+          <div>
+            <h3 class="h3">Team (6 members, student stage)</h3>
+            <p class="sub">Monthly stipends at Indian startup-intern level for 2026. Raise them as the company grows.
+            </p>
+            <div class="tbl" id="teamTbl"></div>
+            <h3 class="h3">Office, tools and compliance</h3>
+            <div class="tbl" id="overTbl"></div>
+            <h3 class="h3">Marketing, sales and support</h3>
+            <div class="inputs" id="mktInputs"></div>
+            <div class="sumline" id="fixedLine"></div>
+          </div>
+          <div>
+            <h3 class="h3">Platform cost (cloud)</h3>
+            <p class="sub" id="cloudSub"></p>
+            <div class="unit" id="cloudTiles"></div>
+            <div class="pick" style="margin-top:16px"><span class="lb">Server setup</span>
+              <div class="seg plain" id="srvSeg"></div>
+            </div>
+            <div class="pick"><span class="lb">AI marking model</span>
+              <div class="seg plain" id="modelSeg"></div>
+            </div>
+            <h3 class="h3" id="archTitle"></h3>
+            <div class="tbl" id="archTbl"></div>
+            <div id="measured"></div>
+            <h3 class="h3">Student usage</h3>
+            <p class="sub">Pick website usage (50% to 100% worst case) in Step 1. Colleges pay for every onboarded student; servers and AI scale with active usage.</p>
+            <div id="useNote"></div>
+            <h3 class="h3">AI cost of each activity</h3>
+            <div class="tbl" id="aiTbl"></div>
+            <p class="note">Measured from our own accounts (Oct to Dec 2026): AWS bill by service, AWS Mumbai list
+              prices, AssemblyAI at $0.21 per audio hour with spoken answers averaging 36.6 seconds, and production
+              usage. 15% buffer on servers for exam days. GST on cloud bills is set in Advanced settings.</p>
+          </div>
+        </div>
+        <h3 class="h3" style="margin-top:32px">Server cost as AceFluent grows</h3>
+        <p class="sub" id="tierSub"></p>
+        <div class="scroll">
+          <table id="tierTbl"></table>
+        </div>
+        <h3 class="h3" style="margin-top:28px">Waste we can cut on AWS today</h3>
+        <div class="scroll">
+          <table id="wasteTbl"></table>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <p class="step">Step 3</p>
+        <h2>When do we break even?</h2>
+        <p class="sub" id="chartSub"></p>
+        <div class="chartbox" id="chartbox"><svg id="chart" viewBox="0 0 680 300" role="img"
+            aria-label="Cost per student falls as students grow"></svg>
+          <div id="tip" hidden></div>
+        </div>
+        <div class="legend" id="chartLegend"></div>
+        <h3 class="h3" style="margin-top:28px">Year one, month by month</h3>
+        <p class="sub" id="yearSub"></p>
+        <div class="unit" id="yearTiles"></div>
+        <div class="scroll" style="margin-top:14px">
+          <table id="yearTbl"></table>
+        </div>
+        <h3 class="h3" style="margin-top:28px">Compare the plans</h3>
+        <p class="sub" id="planSub"></p>
+        <div class="scroll">
+          <table id="planTbl"></table>
+        </div>
+      </div>
+    </section>
+
+    <section class="band alt">
+      <div class="wrap">
+        <p class="step">Step 4</p>
+        <h2>Cost target planner</h2>
+        <p class="sub">Pick the cost per student you want to reach. The planner shows two ways to get there: grow into
+          it, or cut costs, and by how much in each area.</p>
+        <div class="pick"><label for="costTarget">Target cost for one student a year (₹)</label>
+          <div class="cnt"><input id="costTarget" type="number" min="1" step="10" inputmode="numeric"></div>
+          <div class="chips" id="targetChips"></div>
+        </div>
+        <div class="paths">
+          <div class="card" id="pathA"></div>
+          <div class="card" id="pathB"></div>
+        </div>
+        <div class="cuthead">
+          <h3 class="h3">How much to cut in each area</h3>
+          <div class="seg plain" id="cutSeg"></div>
+        </div>
+        <p class="sub" id="cutSub"></p>
+        <div class="scroll">
+          <table id="cutTbl" class="cuts"></table>
+        </div>
+        <div id="cutResult"></div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <details class="adv">
+          <summary>Advanced settings</summary>
+          <div class="pick" style="margin-top:16px"><span class="lb">College pays</span>
+            <div class="seg plain" id="paySeg"></div>
+          </div>
+          <div class="inputs" id="advInputs"></div>
+        </details>
+        <button class="reset" id="reset" type="button">Reset everything to starting values</button>
+      </div>
+    </section>
+
+    <section class="band alt">
+      <div class="wrap">
+        <h2>How the numbers work</h2>
+        <ul class="note">
+          <li><b>Cost for one student a year</b> = platform cost + team and office + marketing and sales + support +
+            reserve, divided across the students who share it.</li>
+          <li><b>Shared costs</b> (servers, team pay, office, brand marketing) are spread over every student on
+            AceFluent. More students means each student costs less. This is why growth is the biggest lever.</li>
+          <li><b>Per-college costs</b> (winning the college, support) are spread over the students at that college.
+            Bigger colleges cost less per student.</li>
+          <li><b>Per-student costs</b> (AI marking, commission, reserve) grow with every student. They set the lowest
+            cost you can ever reach.</li>
+          <li><b>Year one</b> assumes students join evenly through the year. Profit counts money earned for the months
+            served; cash collected is shown separately.</li>
+          <li>A year has 2 semesters. A test is the full CEFR exam: 5 speaking, 5 writing and 10 MCQ questions. GST
+            (18%) is left out on both sides.</li>
+          <li>Review the cloud figures every 6 months against the real AWS and AssemblyAI bills.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================= COLLEGE VIEW (for colleges) ======================= -->
+  <main id="collegeView" hidden>
+    <div class="top">
+      <section class="band field">
+        <h1>AceFluent for your college</h1>
+        <p class="lede">English communication training and CEFR certification for every student, marked by AI. See the
+          price for your college.</p>
+        <div class="pick"><label for="cN">Number of students</label>
+          <div class="cnt"><input id="cN" type="number" min="50" max="20000" step="50" inputmode="numeric"><input
+              id="cNR" type="range" min="50" max="5000" step="50" aria-label="Number of students"></div>
+          <div class="chips" id="cChips"></div>
+        </div>
+        <div class="pick"><span class="lb">Plan</span>
+          <div class="seg" id="cPlanSeg"></div>
+        </div>
+        <div class="pick"><span class="lb">Payment</span>
+          <div class="seg" id="cPaySeg"></div>
+        </div>
+      </section>
+      <section class="band">
+        <h2 id="cTitle"></h2>
+        <p class="answer" id="cAnswer"></p>
+        <div class="kpis">
+          <div>
+            <div class="big" id="cK1"></div><span>per student a year</span>
+          </div>
+          <div>
+            <div class="big" id="cK2"></div><span>per student a day</span>
+          </div>
+          <div>
+            <div class="big" id="cK3"></div><span id="cK3L"></span>
+          </div>
+          <div>
+            <div class="big" id="cK4"></div><span>per AI-marked activity</span>
+          </div>
+        </div>
+        <div id="cOffer"></div>
+        <h3 class="h3">Compare with what you spend today</h3>
+        <div class="pick"><label for="cCurrent">What you spend now on communication training, per student a year
+            (₹)</label>
+          <div class="cnt"><input id="cCurrent" type="number" min="0" step="100" inputmode="numeric"
+              placeholder="e.g. 1500"></div>
+        </div>
+        <div id="cSave"></div>
+      </section>
+    </div>
+    <section class="band alt">
+      <div class="wrap">
+        <h2>What every student gets each year</h2>
+        <p class="sub" id="cEntSub"></p>
+        <div class="unit" id="cEnt"></div>
+      </div>
     </section>
     <section class="band">
-      <h2>The answer</h2>
-      <p class="answer" id="answer"></p>
-      <div class="kpis">
-        <div><div class="big" id="kCost"></div><span>our cost for one student a year</span></div>
-        <div><div class="big" id="kProfit"></div><span id="kProfitL"></span></div>
-        <div><div class="big" id="kYear"></div><span id="kYearL"></span></div>
-        <div><div class="big" id="kBE"></div><span id="kBEL"></span></div>
+      <div class="wrap">
+        <h2>Choose a plan</h2>
+        <p class="sub">Every plan has every feature. Plans differ only in how much AI-marked practice each student gets.
+        </p>
+        <div class="plans" id="cPlans"></div>
+        <p class="note" style="margin-top:18px">Prices are per student, without GST (18% is added on the invoice). A
+          minimum yearly fee applies to colleges with few students.</p>
       </div>
-      <h3 class="h3" id="stackTitle"></h3>
-      <div class="stack" id="stack" role="img"></div>
-      <div class="legend" id="stackLegend"></div>
-      <div id="receipt"></div>
-      <div id="dealNote"></div>
     </section>
-  </div>
+  </main>
 
-  <section class="band alt">
-    <div class="wrap">
-      <p class="step">Step 2</p>
-      <h2>What AceFluent really costs</h2>
-      <p class="sub">Every amount is editable. Type your real numbers and the whole page updates.</p>
-      <div class="two">
-        <div>
-          <h3 class="h3">Team (6 members, student stage)</h3>
-          <p class="sub">Monthly stipends at Indian startup-intern level for 2026. Raise them as the company grows.</p>
-          <div class="tbl" id="teamTbl"></div>
-          <h3 class="h3">Office, tools and compliance</h3>
-          <div class="tbl" id="overTbl"></div>
-          <h3 class="h3">Marketing, sales and support</h3>
-          <div class="inputs" id="mktInputs"></div>
-          <div class="sumline" id="fixedLine"></div>
-        </div>
-        <div>
-          <h3 class="h3">Platform cost (cloud)</h3>
-          <p class="sub" id="cloudSub"></p>
-          <div class="unit" id="cloudTiles"></div>
-          <div class="pick" style="margin-top:16px"><span class="lb">Server setup</span><div class="seg plain" id="srvSeg"></div></div>
-          <div class="pick"><span class="lb">AI marking model</span><div class="seg plain" id="modelSeg"></div></div>
-          <h3 class="h3" id="archTitle"></h3>
-          <div class="tbl" id="archTbl"></div>
-          <div id="measured"></div>
-          <h3 class="h3">How students really use AceFluent</h3>
-          <p class="sub">Colleges pay for every onboarded student. AI and servers cost money only for students who use it, and only for what they use. Measured July to December 2026 across 1,465 real KIET students; 23 demo and internal accounts are left out. Of the real students, 624 used it a lot, 408 a little, and 433 not at all.</p>
-          <div class="inputs" id="useInputs"></div>
-          <div id="useNote"></div>
-          <h3 class="h3">AI cost of each activity</h3>
-          <div class="tbl" id="aiTbl"></div>
-          <p class="note">Measured from our own accounts (Oct to Dec 2026): AWS bill by service, AWS Mumbai list prices, AssemblyAI at $0.21 per audio hour with spoken answers averaging 36.6 seconds, and production usage. 15% buffer on servers for exam days. GST on cloud bills is set in Advanced settings.</p>
-        </div>
-      </div>
-      <h3 class="h3" style="margin-top:32px">Server cost as AceFluent grows</h3>
-      <p class="sub" id="tierSub"></p>
-      <div class="scroll"><table id="tierTbl"></table></div>
-      <h3 class="h3" style="margin-top:28px">Waste we can cut on AWS today</h3>
-      <div class="scroll"><table id="wasteTbl"></table></div>
-    </div>
-  </section>
-
-  <section class="band">
-    <div class="wrap">
-      <p class="step">Step 3</p>
-      <h2>When do we break even?</h2>
-      <p class="sub" id="chartSub"></p>
-      <div class="chartbox" id="chartbox"><svg id="chart" viewBox="0 0 680 300" role="img" aria-label="Cost per student falls as students grow"></svg><div id="tip" hidden></div></div>
-      <div class="legend" id="chartLegend"></div>
-      <h3 class="h3" style="margin-top:28px">Year one, month by month</h3>
-      <p class="sub" id="yearSub"></p>
-      <div class="unit" id="yearTiles"></div>
-      <div class="scroll" style="margin-top:14px"><table id="yearTbl"></table></div>
-      <h3 class="h3" style="margin-top:28px">Compare the plans</h3>
-      <p class="sub" id="planSub"></p>
-      <div class="scroll"><table id="planTbl"></table></div>
-    </div>
-  </section>
-
-  <section class="band alt">
-    <div class="wrap">
-      <p class="step">Step 4</p>
-      <h2>Cost target planner</h2>
-      <p class="sub">Pick the cost per student you want to reach. The planner shows two ways to get there: grow into it, or cut costs, and by how much in each area.</p>
-      <div class="pick"><label for="costTarget">Target cost for one student a year (₹)</label>
-        <div class="cnt"><input id="costTarget" type="number" min="1" step="10" inputmode="numeric"></div>
-        <div class="chips" id="targetChips"></div></div>
-      <div class="paths">
-        <div class="card" id="pathA"></div>
-        <div class="card" id="pathB"></div>
-      </div>
-      <div class="cuthead">
-        <h3 class="h3">How much to cut in each area</h3>
-        <div class="seg plain" id="cutSeg"></div>
-      </div>
-      <p class="sub" id="cutSub"></p>
-      <div class="scroll"><table id="cutTbl" class="cuts"></table></div>
-      <div id="cutResult"></div>
-    </div>
-  </section>
-
-  <section class="band">
-    <div class="wrap">
-      <details class="adv">
-        <summary>Advanced settings</summary>
-        <div class="pick" style="margin-top:16px"><span class="lb">College pays</span><div class="seg plain" id="paySeg"></div></div>
-        <div class="inputs" id="advInputs"></div>
-      </details>
-      <button class="reset" id="reset" type="button">Reset everything to starting values</button>
-    </div>
-  </section>
-
-  <section class="band alt">
-    <div class="wrap">
-      <h2>How the numbers work</h2>
-      <ul class="note">
-        <li><b>Cost for one student a year</b> = platform cost + team and office + marketing and sales + support + reserve, divided across the students who share it.</li>
-        <li><b>Shared costs</b> (servers, team pay, office, brand marketing) are spread over every student on AceFluent. More students means each student costs less. This is why growth is the biggest lever.</li>
-        <li><b>Per-college costs</b> (winning the college, support) are spread over the students at that college. Bigger colleges cost less per student.</li>
-        <li><b>Per-student costs</b> (AI marking, commission, reserve) grow with every student. They set the lowest cost you can ever reach.</li>
-        <li><b>Year one</b> assumes students join evenly through the year. Profit counts money earned for the months served; cash collected is shown separately.</li>
-        <li>A year has 2 semesters. A test is the full CEFR exam: 5 speaking, 5 writing and 10 MCQ questions. GST (18%) is left out on both sides.</li>
-        <li>Review the cloud figures every 6 months against the real AWS and AssemblyAI bills.</li>
-      </ul>
-    </div>
-  </section>
-</main>
-
-<!-- ======================= COLLEGE VIEW (for colleges) ======================= -->
-<main id="collegeView" hidden>
-  <div class="top">
-    <section class="band field">
-      <h1>AceFluent for your college</h1>
-      <p class="lede">English communication training and CEFR certification for every student, marked by AI. See the price for your college.</p>
-      <div class="pick"><label for="cN">Number of students</label>
-        <div class="cnt"><input id="cN" type="number" min="50" max="20000" step="50" inputmode="numeric"><input id="cNR" type="range" min="50" max="5000" step="50" aria-label="Number of students"></div>
-        <div class="chips" id="cChips"></div></div>
-      <div class="pick"><span class="lb">Plan</span><div class="seg" id="cPlanSeg"></div></div>
-      <div class="pick"><span class="lb">Payment</span><div class="seg" id="cPaySeg"></div></div>
-    </section>
-    <section class="band">
-      <h2 id="cTitle"></h2>
-      <p class="answer" id="cAnswer"></p>
-      <div class="kpis">
-        <div><div class="big" id="cK1"></div><span>per student a year</span></div>
-        <div><div class="big" id="cK2"></div><span>per student a day</span></div>
-        <div><div class="big" id="cK3"></div><span id="cK3L"></span></div>
-        <div><div class="big" id="cK4"></div><span>per AI-marked activity</span></div>
-      </div>
-      <div id="cOffer"></div>
-      <h3 class="h3">Compare with what you spend today</h3>
-      <div class="pick"><label for="cCurrent">What you spend now on communication training, per student a year (₹)</label>
-        <div class="cnt"><input id="cCurrent" type="number" min="0" step="100" inputmode="numeric" placeholder="e.g. 1500"></div></div>
-      <div id="cSave"></div>
-    </section>
-  </div>
-  <section class="band alt">
-    <div class="wrap">
-      <h2>What every student gets each year</h2>
-      <p class="sub" id="cEntSub"></p>
-      <div class="unit" id="cEnt"></div>
-    </div>
-  </section>
-  <section class="band">
-    <div class="wrap">
-      <h2>Choose a plan</h2>
-      <p class="sub">Every plan has every feature. Plans differ only in how much AI-marked practice each student gets.</p>
-      <div class="plans" id="cPlans"></div>
-      <p class="note" style="margin-top:18px">Prices are per student, without GST (18% is added on the invoice). A minimum yearly fee applies to colleges with few students.</p>
-    </div>
-  </section>
-</main>
-
-<script src="js/model.js"></script>
-<script src="js/app.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/app.js"></script>
 </body>
+
 </html>

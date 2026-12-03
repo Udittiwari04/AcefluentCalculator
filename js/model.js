@@ -11,6 +11,9 @@
   const P = {
     H: 730, fgCpu: 0.04256, fgGb: 0.00466, spotCpu: 0.01328, spotGb: 0.00146, // Fargate x86 per vCPU-hour / GB-hour
     alb: 0.0239, lcu: 0.008, ipv4: 0.005, gp3: 0.131, ebs: 0.091,
+    rdsProxy: 0.018, natHr: 0.045, natGb: 0.045, wafBase: 9.0, kms: 1.0,
+    egressGb: 0.109, egressFreeGb: 100, cognitoMau: 0.015, cognitoFreeMau: 10000,
+    dbVcpu: { "db.t3.micro": 2, "db.t4g.small": 2, "db.t4g.medium": 2, "db.t4g.large": 2, "db.r6g.large": 2, "db.r6g.xlarge": 4 },
     rds: { "db.t3.micro": 0.026, "db.t4g.small": 0.042, "db.t4g.medium": 0.084, "db.t4g.large": 0.167, "db.r6g.large": 0.256, "db.r6g.xlarge": 0.512 },
     redis: { "cache.t4g.micro": 0.02, "cache.t4g.small": 0.041, "cache.t4g.medium": 0.081, "cache.m6g.large": 0.155 },
     ec2: { "t4g.medium": 0.0224, "c6g.large": 0.0426, "t3.medium": 0.0448 }
@@ -18,26 +21,35 @@
   // Architecture needed for each size of AceFluent. Peak load measured: 10% of onboarded students start a test in the same hour.
   // node/ai = average tasks running (autoscaling adds tasks on exam days); rtc = group discussion media server, hours a month.
   const TIERS = [
-    { upTo: 2500, name: "Pilot", node: [1.2, 1, 2], ai: [1, 0.5, 1], db: ["db.t4g.small", 0, 20, 0], redis: "cache.t4g.micro", lcu: 1, ips: 3, rtc: ["t4g.medium", 1, 80], misc: 5 },
-    { upTo: 5000, name: "Growing", node: [2, 1, 2], ai: [2, 0.5, 1], db: ["db.t4g.medium", 0, 40, 0], redis: "cache.t4g.small", lcu: 2, ips: 3, rtc: ["t4g.medium", 1, 160], misc: 8 },
-    { upTo: 10000, name: "10 colleges", node: [3, 1, 2], ai: [3, 1, 2], db: ["db.t4g.medium", 1, 60, 0], redis: "cache.t4g.small", lcu: 4, ips: 3, rtc: ["c6g.large", 1, 300], misc: 12 },
-    { upTo: 20000, name: "20 colleges", node: [5, 1, 2], ai: [5, 1, 2], db: ["db.t4g.large", 1, 100, 0], redis: "cache.t4g.medium", lcu: 8, ips: 3, rtc: ["c6g.large", 2, 300], misc: 20 },
-    { upTo: 50000, name: "Regional", node: [10, 1, 2], ai: [10, 1, 2], db: ["db.r6g.large", 1, 200, 1], redis: "cache.m6g.large", lcu: 20, ips: 3, rtc: ["c6g.large", 4, 300], misc: 40 },
-    { upTo: 100000, name: "National", node: [18, 1, 2], ai: [18, 1, 2], db: ["db.r6g.xlarge", 1, 400, 1], redis: "cache.m6g.large", lcu: 40, ips: 3, rtc: ["c6g.large", 8, 300], misc: 80 }
+    { upTo: 2500, name: "Pilot", node: [1.2, 1, 2], ai: [1, 0.5, 1], db: ["db.t4g.small", 0, 20, 0], proxy: 0, redis: "cache.t4g.micro", lcu: 1, ips: 4, natGb: 10, egressGb: 50, logsHa: 10, rtc: ["t4g.medium", 1, 80], misc: 5 },
+    { upTo: 5000, name: "Growing", node: [2, 1, 2], ai: [2, 0.5, 1], db: ["db.t4g.medium", 0, 40, 0], proxy: 1, redis: "cache.t4g.small", lcu: 2, ips: 7, natGb: 25, egressGb: 120, logsHa: 15, rtc: ["t4g.medium", 1, 160], misc: 10 },
+    { upTo: 10000, name: "10 colleges", node: [3, 1, 2], ai: [3, 1, 2], db: ["db.t4g.medium", 1, 60, 0], proxy: 1, redis: "cache.t4g.small", lcu: 4, ips: 9, natGb: 50, egressGb: 250, logsHa: 25, rtc: ["c6g.large", 1, 300], misc: 18 },
+    { upTo: 20000, name: "20 colleges", node: [5, 1, 2], ai: [5, 1, 2], db: ["db.t4g.large", 1, 100, 0], proxy: 1, redis: "cache.t4g.medium", lcu: 8, ips: 14, natGb: 100, egressGb: 500, logsHa: 45, rtc: ["c6g.large", 2, 300], misc: 30 },
+    { upTo: 50000, name: "Regional", node: [10, 1, 2], ai: [10, 1, 2], db: ["db.r6g.large", 1, 200, 1], proxy: 1, redis: "cache.m6g.large", lcu: 20, ips: 26, natGb: 250, egressGb: 1200, logsHa: 90, rtc: ["c6g.large", 4, 300], misc: 55 },
+    { upTo: 100000, name: "National", node: [18, 1, 2], ai: [18, 1, 2], db: ["db.r6g.xlarge", 1, 400, 1], proxy: 1, redis: "cache.m6g.large", lcu: 40, ips: 46, natGb: 500, egressGb: 2400, logsHa: 160, rtc: ["c6g.large", 8, 300], misc: 100 }
   ];
-  // ha = "Production-grade": database standby in a second zone and 2 API tasks minimum from day one, AI workers on-demand.
+  // ha = "Production-grade": Multi-AZ DB & Redis, 2 NAT Gateways (private ECS), Regional WAF, Flow Logs/Container Insights, KMS, RDS Proxy, 2+ API tasks, On-Demand AI.
   function tierCost(t, ha) {
     const H = P.H, [nn, nc, ng] = t.node, [an, ac, ag] = t.ai, [cls, maz0, gb, rep] = t.db, maz = ha ? 1 : maz0;
     const node = Math.max(nn, ha ? 2 : 0), cpuA = ha ? P.fgCpu : P.spotCpu, gbA = ha ? P.fgGb : P.spotGb;
+    const rNodes = ha ? 2 : 1, useProxy = ha || t.proxy;
+    const proxyUsd = useProxy ? (P.dbVcpu[cls] || 2) * P.rdsProxy * H * (1 + rep) : 0;
+    const netLabel = ha ? "NAT Gateways & Public IPs" : "Public IP addresses";
+    const netDetail = ha ? `2 NAT GWs (${t.natGb} GB/mo) + 4 IPv4` : `${t.ips} IPv4 (ALB, ECS, RTC, DB)`;
+    const netUsd = ha ? (2 * P.natHr * H + t.natGb * P.natGb + 4 * P.ipv4 * H) : (t.ips * P.ipv4 * H);
+    const activeMau = Math.round(t.upTo * 0.704);
+    const cognitoUsd = Math.max(0, activeMau - P.cognitoFreeMau) * P.cognitoMau;
+    const egressUsd = Math.max(0, t.egressGb - P.egressFreeGb) * P.egressGb;
+    const otherUsd = t.misc + egressUsd + cognitoUsd + (ha ? (P.wafBase + P.kms + t.logsHa) : 0);
     const lines = [
       ["API servers", `${node} x (${nc} vCPU, ${ng} GB) Fargate, on average`, node * (nc * P.fgCpu + ng * P.fgGb) * H],
       ["AI workers", `${an} x (${ac} vCPU, ${ag} GB) Fargate${ha ? "" : " Spot"}`, an * (ac * cpuA + ag * gbA) * H],
-      ["Database", `${cls}${maz ? " Multi-AZ" : ""}${rep ? " + 1 read replica" : ""}, ${gb} GB`, (P.rds[cls] * (1 + maz) + (rep ? P.rds["db.r6g.large"] : 0)) * H + gb * P.gp3 * (1 + maz + rep)],
-      ["Redis cache", t.redis, P.redis[t.redis] * H],
+      ["Database", `${cls}${maz ? " Multi-AZ" : ""}${rep ? " + 1 read replica" : ""}${useProxy ? " + RDS Proxy" : ""}, ${gb} GB`, (P.rds[cls] * (1 + maz + rep)) * H + gb * P.gp3 * (1 + maz + rep) + proxyUsd],
+      ["Redis cache", `${t.redis}${ha ? " (Multi-AZ, 2 nodes)" : ""}`, P.redis[t.redis] * H * rNodes],
       ["Load balancer", `ALB, ${t.lcu} LCU`, (P.alb + t.lcu * P.lcu) * H],
-      ["Public IP addresses", `${t.ips} IPv4`, t.ips * P.ipv4 * H],
+      [netLabel, netDetail, netUsd],
       ["Group discussion server", `${t.rtc[1]} x ${t.rtc[0]}, ${t.rtc[2]} h a month + 30 GB disk`, t.rtc[1] * (P.ec2[t.rtc[0]] * t.rtc[2] + 30 * P.ebs)],
-      ["Other AWS", "Queues, storage, logs, DNS, secrets", t.misc]
+      ["Other AWS", `${ha ? "WAF, Flow Logs, KMS, " : ""}${egressUsd > 0 ? "Egress, " : ""}${cognitoUsd > 0 ? "Cognito, " : ""}SQS, S3, R53, Secrets`, otherUsd]
     ].map(([label, detail, usd]) => ({ label, detail, usd }));
     return { name: t.name, upTo: t.upTo, lines, total: lines.reduce((a, l) => a + l.usd, 0) };
   }
@@ -131,8 +143,8 @@
     over: Object.fromEntries(OVERHEAD.map(o => [o.id, o.amt])),
     brand: 15000, cac: 25000, stayYears: 2, comm: 5, support: 1500, reserve: 5,
     servers: "small", model: "nova2", spare: 1, pay: "year", yearlyDisc: 0, minFee: 300000,
-    targetProfit: 20, costTarget: 299, fx: 85, cloudGst: 18,
-    active: USAGE.measured.active, use: { ...USAGE.measured.use }, usage: "measured"
+    targetProfit: 20, costTarget: 299, fx: 93, cloudGst: 18,
+    active: USAGE.full.active, use: { ...USAGE.full.use }, usage: "full"
   };
 
   // ---- Helpers ----

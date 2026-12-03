@@ -106,14 +106,42 @@ test("GST on cloud bills raises servers and AI by exactly 18%", () => {
 });
 
 test("usage: AI cost scales with active share and quota use; servers follow active students", () => {
-  const s = fresh(), full = { ...s, active: 100, use: { ...A.USAGE.full.use } };
+  const full = fresh(), meas = { ...full, active: A.USAGE.measured.active, use: { ...A.USAGE.measured.use }, usage: "measured" };
+  assert.equal(full.usage, "full");
+  assert.equal(full.active, 100);
   const ai = x => Object.values(A.aiYear("core", x)).reduce((a, b) => a + b, 0);
-  const aiAll = Object.values(A.aiFull("core", s)).reduce((a, b) => a + b, 0);
+  const aiAll = Object.values(A.aiFull("core", full)).reduce((a, b) => a + b, 0);
   assert.ok(Math.abs(ai(full) - aiAll) < 1e-9, "full use = whole plan");
   const half = { ...full, active: 50 };
   assert.ok(Math.abs(ai(half) - aiAll / 2) < 1e-9, "half the students active = half the AI cost");
-  assert.ok(ai(s) < ai(full) / 5, "measured use is far below full use");
-  assert.equal(A.loadOf(1465, s), 1465, "servers calibrated at measured activity");
-  assert.ok(A.serversMonth(10000, full) > A.serversMonth(10000, s), "more active students need more servers");
-  assert.ok(A.breakEven("core", s) < A.breakEven("core", full));
+  assert.ok(ai(meas) < ai(full) / 5, "measured use is far below full use");
+  assert.equal(A.loadOf(1465, meas), 1465, "servers calibrated at measured activity");
+  assert.ok(A.serversMonth(10000, full) > A.serversMonth(10000, meas), "more active students need more servers");
+  assert.ok(A.breakEven("core", meas) < A.breakEven("core", full));
+});
+
+test("HA tier includes Multi-AZ Redis, NAT/WAF, RDS Proxy, and matches replica class at 100k", () => {
+  const lean100k = A.tierCost(A.TIERS[5], false);
+  const ha100k = A.tierCost(A.TIERS[5], true);
+  assert.ok(ha100k.lines[3].usd === lean100k.lines[3].usd * 2, "HA Redis uses 2 nodes");
+  const rdsDiff = ha100k.lines[2].usd - lean100k.lines[2].usd;
+  // In ha100k vs lean100k, DB already has maz=1 and rep=1 and proxy=1, so RDS line should reflect db.r6g.xlarge replica!
+  assert.ok(ha100k.lines[2].usd > (3 * A.P.rds["db.r6g.xlarge"] * A.P.H));
+  assert.ok(ha100k.lines[5].usd > lean100k.lines[5].usd || ha100k.lines[7].usd > lean100k.lines[7].usd);
+  assert.equal(rdsDiff, 0);
+});
+
+test("default FX reflects present market rate (93) and scales cloud costs proportionally", () => {
+  const s = fresh(), s85 = { ...s, fx: 85 };
+  assert.equal(s.fx, 93);
+  const ratio = A.serversMonth(10000, s) / A.serversMonth(10000, s85);
+  assert.ok(Math.abs(ratio - 93 / 85) < 1e-9);
+});
+
+test("Cognito Essentials overage and egress are included above free tiers", () => {
+  const t10k = A.tierCost(A.TIERS[2], false);
+  const t50k = A.tierCost(A.TIERS[4], false);
+  const expected50kCognito = (Math.round(50000 * 0.704) - 10000) * 0.015;
+  assert.ok(t10k.lines[7].usd < 40);
+  assert.ok(t50k.lines[7].usd > expected50kCognito + 100);
 });
