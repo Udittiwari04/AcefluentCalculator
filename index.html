@@ -4,283 +4,209 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>AceFluent Plan Economics</title>
+<title>AceFluent Cost and Pricing Calculator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-/* VOICE work: a pricing desk for a company entering its first market
-   IDEA a till receipt: price at the top, every rupee it pays for itemised, profit at the foot
-   PICTURE the receipt, each line with a bar sized to its share of the price
-   COLOUR white, black ink for cloud cost, grey for company spending, mint for profit, coral for loss
-   TYPE Space Grotesk 700 + Inter
-   LAYOUT mint control field left, receipt right; tools and tables below; phone stacks */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mute:light-dark(#5a5a5a,#a8a8a8);--line:light-dark(#e3e3e3,#2a2a2a);--mint:#b8f5d0;--field:light-dark(#b8f5d0,#123b26);--fi:light-dark(#0b0b0b,#e9fff1);--burn:light-dark(#9b9b9b,#6f6f6f);--loss:#ff6f59;--soft:light-dark(#f4f4f4,#161616)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
-h1,h2,h3,.big{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
-h1{font-size:clamp(28px,3.6vw,42px)}
-h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:8px}
-.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto}
-.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
-.field{background:var(--field);color:var(--fi)}
-.lede{font-size:16px;margin:12px 0 16px;max-width:34em}
-.pick{margin-bottom:12px}
-.pick>label,.pick>.lb{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
-.seg{display:inline-flex;border:1.5px solid currentColor;border-radius:999px;padding:3px;gap:3px;flex-wrap:wrap}
-.seg button{font:600 14px Inter,sans-serif;border:0;background:transparent;color:inherit;padding:8px 13px;border-radius:999px;cursor:pointer;min-height:42px}
-.seg button[aria-pressed=true]{background:var(--fi);color:var(--field)}
-.seg button:focus-visible,.chip:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-.cnt{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.cnt input[type=number]{font:600 16px Inter,sans-serif;width:7.5em;padding:9px 10px;border:1.5px solid currentColor;border-radius:8px;background:transparent;color:inherit}
-.cnt input[type=range]{flex:1 1 12em;accent-color:var(--fi);height:32px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.chip{font:600 13px Inter,sans-serif;border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:6px 11px;cursor:pointer;min-height:36px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chip[aria-pressed=false]{color:var(--mute);text-decoration:line-through}
-#toggles{margin-bottom:18px}
-#toggles .chip{font-size:14px;padding:9px 14px;min-height:44px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:14px;margin-top:18px;border-top:1px solid color-mix(in srgb,var(--fi) 30%,transparent);padding-top:14px}
-.kpis .big{font-size:clamp(22px,2.6vw,30px);white-space:nowrap}
-.kpis span{font-size:14px;display:block}
-.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
-.rc{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 5.5em;gap:4px 12px;align-items:center;padding-block:7px;border-bottom:1px solid var(--line)}
-.rc .n{font-weight:600;font-size:15px}
-.rc .d{display:block;color:var(--mute);font-size:13px;font-weight:400}
-.rc .a{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
-.rc .t{height:14px;background:var(--soft);border-radius:4px;overflow:hidden}
-.rc .t i{display:block;height:100%;border-radius:4px;min-width:2px}
-.grp{font:700 13px Inter,sans-serif;color:var(--mute);padding-top:12px}
-.tot{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;gap:12px;flex-wrap:wrap}
-.tot .big{font-size:28px}
-.warn{margin-top:12px;padding:12px 14px;border-left:4px solid var(--loss);background:var(--soft);font-size:15px}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-th{font-size:13px;font-weight:600;color:var(--mute);vertical-align:bottom}
-td.hi{background:var(--field);color:var(--fi);font-weight:700}
-td.neg{color:var(--loss);font-weight:700}
-tr.me td{font-weight:700}
-.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.plan{border:1.5px solid var(--line);border-radius:12px;padding:18px;background:var(--bg)}
-.plan.on{border-color:var(--ink)}
-.plan h3{font-size:22px}
-.plan .tag{font-size:13px;color:var(--mute);margin:4px 0 10px}
-.plan ul{padding-left:18px;margin:0;font-size:14px}
-.plan li{margin-bottom:4px}
-.plan .pr{font:700 26px "Space Grotesk",sans-serif;margin:10px 0 2px}
-.plan .was{font-size:14px;color:var(--mute);text-decoration:line-through}
-.alt{background:var(--soft)}
-.unit{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px}
-.unit div{background:var(--bg);border-radius:10px;padding:14px}
-.unit b{font:700 22px "Space Grotesk",sans-serif;display:block}
-.unit span{font-size:14px;color:var(--mute)}
-.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px 18px}
-.inputs label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
-.inputs small{display:block;color:var(--mute);font-size:13px;margin-top:3px}
-.inputs input{font:16px Inter,sans-serif;width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.inputs input:focus{outline:2px solid var(--ink);outline-offset:1px}
-.reset{font:600 15px Inter,sans-serif;margin-top:14px;padding:10px 16px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;min-height:44px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
-.note{font-size:15px;color:var(--mute)}
-.note li{margin-bottom:6px}
-.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.stages div{background:var(--bg);border-radius:10px;padding:16px}
-.stages h3{font-size:19px;margin-bottom:6px}
-.stages p{margin:0;font-size:15px}
-@media(max-width:1000px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:900px){.top,.two,.stages{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.plans{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.rc{grid-template-columns:minmax(0,1fr) 5em}.rc .t{grid-column:1/-1;order:3}}
-</style>
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<header class="bar">
+  <div class="brand">AceFluent <span>cost and pricing calculator</span></div>
+  <div class="seg" id="modeSeg" aria-label="Who is this view for"></div>
+</header>
 
-<div class="top">
-  <section class="band field">
-    <h1 id="head"></h1>
-    <p class="lede">Set the college, the plan and the offer. Every figure on the page updates. Rupees, without GST.</p>
-    <div class="pick"><span class="lb">Plan</span><div class="seg" id="planSeg"></div></div>
-    <div class="pick"><label for="cnt">Students at the college</label>
-      <div class="cnt"><input id="cnt" type="number" min="50" max="10000" step="50" inputmode="numeric"><input id="rng" type="range" min="50" max="10000" step="50" aria-label="Students at the college"></div>
-      <div class="chips" id="chips"></div></div>
-    <div class="pick"><span class="lb">Market offer</span><div class="seg" id="mktSeg"></div></div>
-    <div class="pick"><span class="lb">Company spending</span><div class="seg" id="spendSeg"></div></div>
-    <div class="pick"><span class="lb">College pays</span><div class="seg" id="paySeg"></div></div>
-    <div class="pick"><span class="lb">Show figures</span><div class="seg" id="viewSeg"></div></div>
-    <div class="kpis">
-      <div><div class="big" id="k1"></div><span id="k1l"></span></div>
-      <div><div class="big" id="k2"></div><span id="k2l"></span></div>
-      <div><div class="big" id="k3"></div><span>profit from this college per year</span></div>
-      <div><div class="big" id="k4"></div><span id="k4l"></span></div>
+<!-- ======================= TEAM VIEW (internal) ======================= -->
+<main id="teamView">
+  <div class="top">
+    <section class="band field">
+      <p class="step">Step 1</p>
+      <h1>Our target this year</h1>
+      <p class="lede">Set how many students we will onboard this year. Everything below is worked out from this. Rupees, without GST.</p>
+      <div class="pick"><label for="newStudents">New students to onboard this year</label>
+        <div class="cnt"><input id="newStudents" type="number" min="0" max="200000" step="100" inputmode="numeric"><input id="newStudentsR" type="range" min="0" max="30000" step="500" aria-label="New students this year"></div>
+        <div class="chips" id="newChips"></div></div>
+      <div class="pick"><label for="collegeSize">Students in a typical college</label>
+        <div class="cnt"><input id="collegeSize" type="number" min="50" max="20000" step="50" inputmode="numeric"></div>
+        <div class="chips" id="sizeChips"></div></div>
+      <div class="pick"><label for="startStudents">Students already on AceFluent today</label>
+        <div class="cnt"><input id="startStudents" type="number" min="0" max="200000" step="50" inputmode="numeric"></div></div>
+      <div class="pick"><span class="lb">How much students really use it</span><div class="seg" id="usageSeg"></div>
+        <p class="pace" id="usageLine" style="border:0;padding-top:6px;margin-top:4px"></p></div>
+      <div class="pick"><span class="lb">Plan we sell most</span><div class="seg" id="planSeg"></div></div>
+      <div class="pick"><span class="lb">Price offer</span><div class="seg" id="offerSeg"></div></div>
+      <p class="pace" id="pace"></p>
+    </section>
+    <section class="band">
+      <h2>The answer</h2>
+      <p class="answer" id="answer"></p>
+      <div class="kpis">
+        <div><div class="big" id="kCost"></div><span>our cost for one student a year</span></div>
+        <div><div class="big" id="kProfit"></div><span id="kProfitL"></span></div>
+        <div><div class="big" id="kYear"></div><span id="kYearL"></span></div>
+        <div><div class="big" id="kBE"></div><span id="kBEL"></span></div>
+      </div>
+      <h3 class="h3" id="stackTitle"></h3>
+      <div class="stack" id="stack" role="img"></div>
+      <div class="legend" id="stackLegend"></div>
+      <div id="receipt"></div>
+      <div id="dealNote"></div>
+    </section>
+  </div>
+
+  <section class="band alt">
+    <div class="wrap">
+      <p class="step">Step 2</p>
+      <h2>What AceFluent really costs</h2>
+      <p class="sub">Every amount is editable. Type your real numbers and the whole page updates.</p>
+      <div class="two">
+        <div>
+          <h3 class="h3">Team (6 members, student stage)</h3>
+          <p class="sub">Monthly stipends at Indian startup-intern level for 2026. Raise them as the company grows.</p>
+          <div class="tbl" id="teamTbl"></div>
+          <h3 class="h3">Office, tools and compliance</h3>
+          <div class="tbl" id="overTbl"></div>
+          <h3 class="h3">Marketing, sales and support</h3>
+          <div class="inputs" id="mktInputs"></div>
+          <div class="sumline" id="fixedLine"></div>
+        </div>
+        <div>
+          <h3 class="h3">Platform cost (cloud)</h3>
+          <p class="sub" id="cloudSub"></p>
+          <div class="unit" id="cloudTiles"></div>
+          <div class="pick" style="margin-top:16px"><span class="lb">Server setup</span><div class="seg plain" id="srvSeg"></div></div>
+          <div class="pick"><span class="lb">AI marking model</span><div class="seg plain" id="modelSeg"></div></div>
+          <h3 class="h3" id="archTitle"></h3>
+          <div class="tbl" id="archTbl"></div>
+          <div id="measured"></div>
+          <h3 class="h3">How students really use AceFluent</h3>
+          <p class="sub">Colleges pay for every onboarded student. AI and servers cost money only for students who use it, and only for what they use. Measured July to December 2026 across 1,465 real KIET students; 23 demo and internal accounts are left out. Of the real students, 624 used it a lot, 408 a little, and 433 not at all.</p>
+          <div class="inputs" id="useInputs"></div>
+          <div id="useNote"></div>
+          <h3 class="h3">AI cost of each activity</h3>
+          <div class="tbl" id="aiTbl"></div>
+          <p class="note">Measured from our own accounts (Oct to Dec 2026): AWS bill by service, AWS Mumbai list prices, AssemblyAI at $0.21 per audio hour with spoken answers averaging 36.6 seconds, and production usage. 15% buffer on servers for exam days. GST on cloud bills is set in Advanced settings.</p>
+        </div>
+      </div>
+      <h3 class="h3" style="margin-top:32px">Server cost as AceFluent grows</h3>
+      <p class="sub" id="tierSub"></p>
+      <div class="scroll"><table id="tierTbl"></table></div>
+      <h3 class="h3" style="margin-top:28px">Waste we can cut on AWS today</h3>
+      <div class="scroll"><table id="wasteTbl"></table></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <p class="step">Step 3</p>
+      <h2>When do we break even?</h2>
+      <p class="sub" id="chartSub"></p>
+      <div class="chartbox" id="chartbox"><svg id="chart" viewBox="0 0 680 300" role="img" aria-label="Cost per student falls as students grow"></svg><div id="tip" hidden></div></div>
+      <div class="legend" id="chartLegend"></div>
+      <h3 class="h3" style="margin-top:28px">Year one, month by month</h3>
+      <p class="sub" id="yearSub"></p>
+      <div class="unit" id="yearTiles"></div>
+      <div class="scroll" style="margin-top:14px"><table id="yearTbl"></table></div>
+      <h3 class="h3" style="margin-top:28px">Compare the plans</h3>
+      <p class="sub" id="planSub"></p>
+      <div class="scroll"><table id="planTbl"></table></div>
+    </div>
+  </section>
+
+  <section class="band alt">
+    <div class="wrap">
+      <p class="step">Step 4</p>
+      <h2>Cost target planner</h2>
+      <p class="sub">Pick the cost per student you want to reach. The planner shows two ways to get there: grow into it, or cut costs, and by how much in each area.</p>
+      <div class="pick"><label for="costTarget">Target cost for one student a year (₹)</label>
+        <div class="cnt"><input id="costTarget" type="number" min="1" step="10" inputmode="numeric"></div>
+        <div class="chips" id="targetChips"></div></div>
+      <div class="paths">
+        <div class="card" id="pathA"></div>
+        <div class="card" id="pathB"></div>
+      </div>
+      <div class="cuthead">
+        <h3 class="h3">How much to cut in each area</h3>
+        <div class="seg plain" id="cutSeg"></div>
+      </div>
+      <p class="sub" id="cutSub"></p>
+      <div class="scroll"><table id="cutTbl" class="cuts"></table></div>
+      <div id="cutResult"></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <details class="adv">
+        <summary>Advanced settings</summary>
+        <div class="pick" style="margin-top:16px"><span class="lb">College pays</span><div class="seg plain" id="paySeg"></div></div>
+        <div class="inputs" id="advInputs"></div>
+      </details>
+      <button class="reset" id="reset" type="button">Reset everything to starting values</button>
+    </div>
+  </section>
+
+  <section class="band alt">
+    <div class="wrap">
+      <h2>How the numbers work</h2>
+      <ul class="note">
+        <li><b>Cost for one student a year</b> = platform cost + team and office + marketing and sales + support + reserve, divided across the students who share it.</li>
+        <li><b>Shared costs</b> (servers, team pay, office, brand marketing) are spread over every student on AceFluent. More students means each student costs less. This is why growth is the biggest lever.</li>
+        <li><b>Per-college costs</b> (winning the college, support) are spread over the students at that college. Bigger colleges cost less per student.</li>
+        <li><b>Per-student costs</b> (AI marking, commission, reserve) grow with every student. They set the lowest cost you can ever reach.</li>
+        <li><b>Year one</b> assumes students join evenly through the year. Profit counts money earned for the months served; cash collected is shown separately.</li>
+        <li>A year has 2 semesters. A test is the full CEFR exam: 5 speaking, 5 writing and 10 MCQ questions. GST (18%) is left out on both sides.</li>
+        <li>Review the cloud figures every 6 months against the real AWS and AssemblyAI bills.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<!-- ======================= COLLEGE VIEW (for colleges) ======================= -->
+<main id="collegeView" hidden>
+  <div class="top">
+    <section class="band field">
+      <h1>AceFluent for your college</h1>
+      <p class="lede">English communication training and CEFR certification for every student, marked by AI. See the price for your college.</p>
+      <div class="pick"><label for="cN">Number of students</label>
+        <div class="cnt"><input id="cN" type="number" min="50" max="20000" step="50" inputmode="numeric"><input id="cNR" type="range" min="50" max="5000" step="50" aria-label="Number of students"></div>
+        <div class="chips" id="cChips"></div></div>
+      <div class="pick"><span class="lb">Plan</span><div class="seg" id="cPlanSeg"></div></div>
+      <div class="pick"><span class="lb">Payment</span><div class="seg" id="cPaySeg"></div></div>
+    </section>
+    <section class="band">
+      <h2 id="cTitle"></h2>
+      <p class="answer" id="cAnswer"></p>
+      <div class="kpis">
+        <div><div class="big" id="cK1"></div><span>per student a year</span></div>
+        <div><div class="big" id="cK2"></div><span>per student a day</span></div>
+        <div><div class="big" id="cK3"></div><span id="cK3L"></span></div>
+        <div><div class="big" id="cK4"></div><span>per AI-marked activity</span></div>
+      </div>
+      <div id="cOffer"></div>
+      <h3 class="h3">Compare with what you spend today</h3>
+      <div class="pick"><label for="cCurrent">What you spend now on communication training, per student a year (₹)</label>
+        <div class="cnt"><input id="cCurrent" type="number" min="0" step="100" inputmode="numeric" placeholder="e.g. 1500"></div></div>
+      <div id="cSave"></div>
+    </section>
+  </div>
+  <section class="band alt">
+    <div class="wrap">
+      <h2>What every student gets each year</h2>
+      <p class="sub" id="cEntSub"></p>
+      <div class="unit" id="cEnt"></div>
     </div>
   </section>
   <section class="band">
-    <h2>Where the price goes</h2>
-    <p class="sub" id="rcSub"></p>
-    <div id="receipt"></div>
+    <div class="wrap">
+      <h2>Choose a plan</h2>
+      <p class="sub">Every plan has every feature. Plans differ only in how much AI-marked practice each student gets.</p>
+      <div class="plans" id="cPlans"></div>
+      <p class="note" style="margin-top:18px">Prices are per student, without GST (18% is added on the invoice). A minimum yearly fee applies to colleges with few students.</p>
+    </div>
   </section>
-</div>
+</main>
 
-<section class="band alt">
-  <div class="wrap">
-    <h2>Plans for this college</h2>
-    <p class="sub" id="plansSub"></p>
-    <div class="plans" id="plans"></div>
-  </div>
-</section>
-
-<section class="band">
-  <div class="wrap two">
-    <div>
-      <h2>Build a custom plan</h2>
-      <p class="sub">Set what each student gets per semester. The price is worked out to hit your target profit, then the market offer is applied.</p>
-      <div class="inputs" id="custom"></div>
-    </div>
-    <div>
-      <h2>Market offers</h2>
-      <p class="sub">We are new to the market, so the first colleges get a discount in return for a case study and a reference.</p>
-      <div class="stages" style="grid-template-columns:minmax(0,1fr)" id="stages"></div>
-    </div>
-  </div>
-</section>
-
-<section class="band alt">
-  <div class="wrap">
-    <h2>Full price chart</h2>
-    <p class="sub" id="mxSub"></p>
-    <div class="scroll"><table id="matrix"></table></div>
-  </div>
-</section>
-
-<section class="band">
-  <div class="wrap">
-    <h2>Company spending and targets</h2>
-    <p class="sub">Tap an item to remove it from the cost or add it back. The amounts are starting estimates; replace them with your real numbers.</p>
-    <div class="chips" id="toggles"></div>
-    <div class="inputs" id="inputs"></div>
-    <button class="reset" id="reset" type="button">Reset everything to starting values</button>
-    <p class="note" id="be" style="margin-top:16px"></p>
-  </div>
-</section>
-
-<section class="band alt">
-  <div class="wrap">
-    <h2>Cost of each activity, per student</h2>
-    <p class="sub">AI and transcription only. Servers are counted as platform cost.</p>
-    <div class="unit" id="units"></div>
-    <ul class="note" style="margin-top:20px">
-      <li>Unit prices come from the AceFluent cost audit dated 30 Nov 2026: Mumbai region, Nova 2 Lite marking, AssemblyAI at $0.21 per audio hour, $1 = ₹85, without GST.</li>
-      <li>A test is the full CEFR exam: 5 speaking, 5 writing and 10 MCQ questions. Spare tests cover failed attempts; 8% is added to all AI jobs for retries.</li>
-      <li>Server cost per college size is interpolated between sized plans for 100 to 10,000 students, with a 15% safety buffer, over a 6-month semester.</li>
-      <li>GST is left out on both sides: add 18% on the college invoice, and AWS adds 18% to its bill.</li>
-    </ul>
-  </div>
-</section>
-
-<script>
-{
-const FX=85,RETRY=1.08,BUF=1.15,M=6;
-const INFRA=[[50,140],[100,150],[250,200],[500,272.5],[1000,478.5],[1500,550.3],[2000,660.1],[2500,795.6],[5000,1133],[10000,1708]];
-const U={test:0.030998*FX,sp:0.002894*FX,wr:0.00263*FX,gd:0.000627*FX,gdv:0.010906*FX,sr:0.000123*FX,lu:0.018599*FX,ct:0.0062*FX};
-const PLANS=[
- {id:"starter",name:"Starter",tag:"Tests and light practice",infra:0.95,q:{tests:3,spare:1,sp:3,wr:3,gd:3,gdv:0,sr:4,lu:1,ct:2},pts:[[50,1999],[100,1799],[250,1299],[500,999],[1000,849],[1500,749],[2000,649],[2500,599],[5000,499],[10000,449]]},
- {id:"standard",name:"Standard",tag:"Recommended for most colleges",infra:1,q:{tests:3,spare:1,sp:6,wr:6,gd:6,gdv:0,sr:8,lu:2,ct:4},pts:[[50,2499],[100,2199],[250,1599],[500,1299],[1000,1099],[1500,949],[2000,849],[2500,799],[5000,699],[10000,649]]},
- {id:"premium",name:"Premium",tag:"Placement focus, heavy practice",infra:1.15,q:{tests:3,spare:2,sp:12,wr:12,gd:10,gdv:2,sr:16,lu:3,ct:6},pts:[[50,2999],[100,2799],[250,2199],[500,1799],[1000,1499],[1500,1299],[2000,1149],[2500,1049],[5000,949],[10000,899]]},
- {id:"custom",name:"Custom",tag:"Your own mix",infra:1,q:null,pts:null}];
-const MKT=[{id:"pilot",name:"Pilot college",off:40,d:"First 1 or 2 colleges only. Price is an investment for a case study, a testimonial and product feedback. Expect a loss."},
- {id:"launch",name:"Launch offer",off:20,d:"First 10 colleges, first year only. Locks in early references. Thin profit on Starter."},
- {id:"list",name:"List price",off:0,d:"From the second year, or once 5 colleges are live. This is the price that pays for the company."}];
-const DEF={comm:10,cac:150000,sems:4,support:10000,team:300000,total:10000,reserve:5,target:30,yearly:5};
-const CQ0={tests:3,spare:1,sp:6,wr:6,gd:6,gdv:0,sr:8,lu:2,ct:4};
-const FIELDS=[["comm","Sales commission (% of price)","Paid to sales staff or partners"],["cac","Cost to win one college (₹)","Ads, demos, travel and events"],["sems","Semesters that cost is spread over","A 2-year contract = 4"],["support","Support per college per month (₹)","Onboarding, faculty training, helpdesk"],["team","Team and tools per month (₹)","Salaries, software and office"],["total","Students across all colleges","They share the team cost"],["reserve","Discount and late-payment reserve (%)","Kept aside for unpaid invoices"],["target","Target profit (% of price)","Used for suggested and custom prices"],["yearly","Yearly upfront discount (%)","When the college pays for the year at once"]];
-const CFIELDS=[["tests","Assessment tests"],["spare","Spare tests"],["sp","Speaking practice a month"],["wr","Writing practice a month"],["gd","GD windows (audio)"],["gdv","GD windows (video)"],["sr","Story Relay windows"],["lu","Level-up quizzes"],["ct","Class tests"]];
-const ON0={comm:1,mkt:1,sup:1,team:1,res:1};
-const ONL={comm:"Sales commission",mkt:"Marketing and advertising",sup:"Support and onboarding",team:"Team and tools",res:"Reserve"};
-const PRESET={full:{on:{...ON0},v:{}},founder:{on:{comm:0,mkt:1,sup:1,team:1,res:1},v:{cac:20000,support:2000,team:25000}},cloud:{on:{comm:0,mkt:0,sup:0,team:0,res:0},v:{}}};
-const SPEND_KEYS=["comm","cac","sems","support","team","total","reserve"];
-const S={...DEF},CQ={...CQ0},ON={...ON0};let st={plan:"standard",n:1000,mkt:"launch",pay:"sem",view:"sem",spend:"full"};
-function applyPreset(v){if(!PRESET[v])return;const P=PRESET[v];Object.assign(ON,P.on);SPEND_KEYS.forEach(k=>S[k]=DEF[k]);Object.assign(S,P.v);if(v=="founder")S.total=st.n;FIELDS.forEach(([k])=>$("inputs-"+k).value=S[k])}
-const $=id=>document.getElementById(id);
-const num=n=>Math.round(n).toLocaleString("en-IN");
-const inr=x=>(x<0?"−":"")+"₹"+num(Math.abs(x));
-const lerp=(pts,n)=>{if(n<=pts[0][0])return pts[0][1];for(let i=1;i<pts.length;i++)if(n<=pts[i][0]){const[a,b]=pts[i-1],[c,d]=pts[i];return b+(d-b)*(n-a)/(c-a)}const[a,b]=pts[pts.length-2],[c,d]=pts[pts.length-1];return d+(d-b)*(n-c)/(c-a)};
-const r9=p=>Math.max(9,Math.round(p/10)*10-1);
-const quota=p=>p.id=="custom"?CQ:p.q;
-function cloudOf(p,n){const q=quota(p);return{infra:lerp(INFRA,n)*BUF*FX*M/n*p.infra,tests:(q.tests+q.spare)*U.test*RETRY,prac:(M*(q.sp*U.sp+q.wr*U.wr)+q.lu*U.lu+q.ct*U.ct)*RETRY,gd:(q.gd*U.gd+q.gdv*U.gdv)*RETRY,sr:q.sr*U.sr*RETRY}}
-const fixedBurn=n=>ON.mkt*S.cac/(Math.max(1,S.sems)*n)+ON.sup*S.support*M/n+ON.team*S.team*M/Math.max(1,S.total);
-const pctBurn=()=>(ON.comm*S.comm+ON.res*S.reserve)/100;
-function suggest(p,n){const c=Object.values(cloudOf(p,n)).reduce((a,b)=>a+b,0);const pct=pctBurn()+S.target/100;return pct<0.95?(c+fixedBurn(n))/(1-pct):NaN}
-function listPrice(p,n){return p.id=="custom"?r9(suggest(p,n)):r9(lerp(p.pts,n))}
-function calc(p,n,mkt=st.mkt){
- const list=listPrice(p,n),off=MKT.find(m=>m.id==mkt).off,yr=st.pay=="year"?+S.yearly:0;
- const price=list*(1-off/100)*(1-yr/100),c=cloudOf(p,n);
- const L=[["cloud","Platform servers","Database, API, live-call servers, Redis, load balancer",c.infra],
-  ["cloud",`Assessment tests (${quota(p).tests} + ${quota(p).spare} spare)`,`₹${(U.test*RETRY).toFixed(2)} per full test`,c.tests],
-  ["cloud","AI practice, level-up and class tests",`${quota(p).sp} speaking + ${quota(p).wr} writing a month`,c.prac],
-  ["cloud",`Group discussion (${quota(p).gd}${quota(p).gdv?` + ${quota(p).gdv} video`:""} windows)`,"AI marking and recording storage",c.gd],
-  ["cloud",`Story Relay (${quota(p).sr} windows)`,"AI marking only",c.sr],
-  ["burn","Sales commission",ON.comm?`${S.comm}% of price`:"Removed",ON.comm*price*S.comm/100],
-  ["burn","Marketing and advertising",ON.mkt?`₹${num(S.cac)} per college over ${S.sems} semesters`:"Removed",ON.mkt*S.cac/(Math.max(1,S.sems)*n)],
-  ["burn","Support and onboarding",ON.sup?`₹${num(S.support)} per college a month`:"Removed",ON.sup*S.support*M/n],
-  ["burn","Team and tools",ON.team?`₹${num(S.team)} a month shared by ${num(S.total)} students`:"Removed",ON.team*S.team*M/Math.max(1,S.total)],
-  ["burn","Discount and late-payment reserve",ON.res?`${S.reserve}% of price`:"Removed",ON.res*price*S.reserve/100]];
- const cloud=L.filter(l=>l[0]=="cloud").reduce((a,l)=>a+l[3],0),burn=L.filter(l=>l[0]=="burn").reduce((a,l)=>a+l[3],0);
- return{list,price,L,cloud,burn,profit:price-cloud-burn,sug:suggest(p,n)};
-}
-const F=()=>st.view=="year"?2:1, per=()=>st.view=="year"?"per year":"per semester";
-function seg(id,items,key,cb){$(id).innerHTML=items.map(([v,l])=>`<button data-v="${v}" aria-pressed="${st[key]==v}">${l}</button>`).join("");$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{st[key]=b.dataset.v;cb&&cb(b.dataset.v);render()})}
-function render(){
- seg("planSeg",PLANS.map(p=>[p.id,p.name]),"plan");
- seg("spendSeg",[["full","Full company"],["founder","Founder-led start"],["cloud","Cloud cost only"],["custom","Custom"]],"spend",applyPreset);
- $("toggles").innerHTML=Object.keys(ONL).map(k=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${!!ON[k]}">${ON[k]?"Included":"Removed"}: ${ONL[k]}</button>`).join("");
- $("toggles").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{const k=b.dataset.k;ON[k]=ON[k]?0:1;st.spend="custom";render()});
- seg("mktSeg",MKT.map(m=>[m.id,m.off?`${m.name} −${m.off}%`:m.name]),"mkt");
- seg("paySeg",[["sem","Each semester"],["year",`Yearly upfront −${S.yearly}%`]],"pay");
- seg("viewSeg",[["sem","Per semester"],["year","Per year"]],"view");
- $("cnt").value=st.n;$("rng").value=Math.min(10000,st.n);
- $("chips").innerHTML=[250,500,1000,1500,2000,2500,5000].map(v=>`<button class="chip" data-v="${v}" type="button">${num(v)}</button>`).join("");
- $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{st.n=+b.dataset.v;render()});
- const p=PLANS.find(x=>x.id==st.plan),n=st.n,r=calc(p,n),f=F();
- $("head").textContent=r.profit>=0?`${p.name}, ${num(n)} students: ${inr(r.profit*f)} profit per student ${per()}`:`${p.name}, ${num(n)} students: loses ${inr(-r.profit*f)} per student ${per()}`;
- $("k1").textContent=inr(r.price*f);$("k1l").textContent=`price per student ${per()}`;
- $("k2").textContent=inr(r.profit*f);$("k2l").textContent=`profit per student ${per()} (${Math.round(r.profit/r.price*100)}%)`;
- $("k3").textContent=inr(r.profit*2*n);
- $("k4").textContent="₹"+(r.price/182).toFixed(1);$("k4l").textContent="per student per day, for the sales pitch";
- $("rcSub").textContent=`${p.name}, ${num(n)} students, ${MKT.find(m=>m.id==st.mkt).name.toLowerCase()}, ${per()}. Bar length is the share of the ${inr(r.price*f)} price.`;
- let g="",h="";
- r.L.forEach(([k,nm,d,v])=>{if(k!==g){g=k;const s=k=="cloud"?r.cloud:r.burn;h+=`<div class="grp">${k=="cloud"?"Cloud cost":"Company spending"}: ${inr(s*f)} (${Math.round(s/r.price*100)}%)</div>`}
-  const vv=v*f;h+=`<div class="rc"><div class="n">${nm}<span class="d">${d}</span></div><div class="t"><i style="width:${Math.min(100,v/r.price*100)}%;background:var(--${k=="cloud"?"ink":"burn"})"></i></div><div class="a">${vv<10?"₹"+vv.toFixed(2):inr(vv)}</div></div>`});
- const pc=r.profit/r.price*100;
- h+=`<div class="rc"><div class="n">Profit<span class="d">${Math.round(pc)}% of price</span></div><div class="t"><i style="width:${Math.max(0,Math.min(100,pc))}%;background:var(--${r.profit<0?"loss":"mint"})"></i></div><div class="a">${inr(r.profit*f)}</div></div>`;
- h+=`<div class="tot"><span>Total cost per student ${per()}</span><span class="big">${inr((r.cloud+r.burn)*f)}</span></div>`;
- if(r.profit<0)h+=`<div class="warn">This deal loses money. To reach ${S.target}% profit, list this plan at ${isFinite(r.sug)?inr(r9(r.sug)*f):"a higher price"} ${per()}${n<500?", or charge small colleges a yearly platform fee":""}.</div>`;
- $("receipt").innerHTML=h;
- $("plansSub").textContent=`${num(n)} students, ${MKT.find(m=>m.id==st.mkt).name.toLowerCase()}, ${per()}. Every plan has every feature; they differ in quotas.`;
- $("plans").innerHTML=PLANS.map(q=>{const x=calc(q,n),Q=quota(q);return `<div class="plan${q.id==st.plan?" on":""}"><h3>${q.name}</h3><div class="tag">${q.tag}</div><ul>
-  <li>${Q.tests} tests + ${Q.spare} spare</li><li>${Q.sp} speaking + ${Q.wr} writing practice a month</li><li>${Q.gd} GD windows${Q.gdv?` + ${Q.gdv} video`:""}</li><li>${Q.sr} Story Relay windows</li><li>${Q.lu} level-up, ${Q.ct} class tests</li></ul>
-  <div class="pr">${inr(x.price*f)}</div>${x.price<x.list?`<div class="was">${inr(x.list*f)} list</div>`:""}<div class="tag">Profit ${inr(x.profit*f)} (${Math.round(x.profit/x.price*100)}%)</div></div>`}).join("");
- $("stages").innerHTML=MKT.map(m=>{const x=calc(PLANS[1],n,m.id);return `<div><h3>${m.name}${m.off?` (−${m.off}%)`:""}</h3><p>${m.d}</p><p style="margin-top:8px"><b>Standard at ${num(n)} students:</b> ${inr(x.price*f)} price, <span style="color:${x.profit<0?"var(--loss)":"inherit"}">${inr(x.profit*f)} profit</span> ${per()}.</p></div>`}).join("");
- const bands=[...new Set([500,1000,1500,2000,2500,n])].sort((a,b)=>a-b);
- $("mxSub").textContent=`${MKT.find(m=>m.id==st.mkt).name}, per student ${per()}. Suggested list price is the price that gives ${S.target}% profit.`;
- let m=`<thead><tr><th>Students</th><th>Plan</th><th>Price</th><th>Cloud cost</th><th>Company<br>spending</th><th>Profit</th><th>Profit %</th><th>Profit per year<br>from the college</th><th>Suggested<br>list price</th></tr></thead><tbody>`;
- bands.forEach(b=>PLANS.forEach((q,i)=>{const x=calc(q,b);m+=`<tr class="${b==n&&q.id==st.plan?"me":""}"><td>${i==0?num(b):""}</td><td style="text-align:left">${q.name}</td><td class="hi">${inr(x.price*f)}</td><td>${inr(x.cloud*f)}</td><td>${inr(x.burn*f)}</td><td class="${x.profit<0?"neg":""}">${inr(x.profit*f)}</td><td class="${x.profit<0?"neg":""}">${Math.round(x.profit/x.price*100)}%</td><td>${inr(x.profit*2*b)}</td><td>${isFinite(x.sug)?inr(r9(x.sug)*f):"–"}</td></tr>`}));
- $("matrix").innerHTML=m+"</tbody>";
- const sd=PLANS[1],lp=listPrice(sd,1000),own=lp*(1-pctBurn())-calc(sd,1000,"list").cloud-ON.mkt*S.cac/(Math.max(1,S.sems)*1000)-ON.sup*S.support*M/1000;
- $("be").textContent=!ON.team?"Team and tools are removed, so there is no team cost to break even on.":own>0?`Break-even: to pay a team cost of ${inr(+S.team)} a month from Standard list-price colleges of 1,000 students, you need about ${num(Math.ceil(S.team*M/own))} students across all colleges.`:"At these settings the Standard plan does not cover its own costs before the team cost.";
-}
-$("units").innerHTML=[["Full assessment test",U.test,"5 speaking, 5 writing, 10 MCQ"],["Speaking practice",U.sp,"Chrome first, AssemblyAI fallback"],["Writing practice",U.wr,"One AI-marked answer"],["GD window, audio",U.gd,"Per student, 15 minutes"],["GD window, video",U.gdv,"Per student, 240p"],["Story Relay window",U.sr,"Per student, 15 minutes"],["Level-up quiz",U.lu,"3 speaking + 3 writing"],["Class test",U.ct,"1 speaking + 1 writing + 8 MCQ"]].map(([a,v,d])=>`<div><span>${a}</span><b>₹${v.toFixed(2)}</b><span>${d}</span></div>`).join("");
-const mk=(host,fields,obj,cb)=>{$(host).innerHTML=fields.map(([k,l,s])=>`<div><label for="${host}-${k}">${l}</label><input id="${host}-${k}" type="number" min="0" inputmode="decimal" value="${obj[k]}">${s?`<small>${s}</small>`:""}</div>`).join("");
- fields.forEach(([k])=>$(`${host}-${k}`).addEventListener("input",e=>{const v=parseFloat(e.target.value);obj[k]=isFinite(v)&&v>=0?v:0;cb(k);render()}))};
-mk("inputs",FIELDS,S,k=>{if(SPEND_KEYS.includes(k))st.spend="custom"});
-mk("custom",CFIELDS,CQ,()=>{st.plan="custom"});
-const setN=v=>{const x=Math.round(+v);if(x>=50){st.n=Math.min(20000,x);render()}};
-$("cnt").addEventListener("change",e=>setN(e.target.value));
-$("rng").addEventListener("input",e=>setN(e.target.value));
-$("reset").onclick=()=>{Object.assign(S,DEF);Object.assign(ON,ON0);Object.assign(CQ,CQ0);st={plan:"standard",n:1000,mkt:"launch",pay:"sem",view:"sem",spend:"full"};FIELDS.forEach(([k])=>$("inputs-"+k).value=S[k]);CFIELDS.forEach(([k])=>$("custom-"+k).value=CQ[k]);render()};
-render();
-}
-</script>
+<script src="js/model.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
