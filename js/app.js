@@ -82,6 +82,7 @@
   bind("newStudentsR", () => Math.min(30000, S.newStudents), v => S.newStudents = Math.round(v), 0, 200000);
   bind("collegeSize", () => S.collegeSize, v => S.collegeSize = Math.max(50, Math.round(v)), 1, 20000);
   bind("startStudents", () => S.startStudents, v => S.startStudents = Math.round(v), 0, 200000);
+  bind("planPriceQuick", () => S.prices[S.plan], v => S.prices[S.plan] = Math.round(v), 0, 100000);
   bind("costTarget", () => S.costTarget, v => S.costTarget = v, 1, 100000);
   bind("fxQuick", () => S.fx, v => { S.fx = v; $("fxNote").textContent = ""; }, 1, 500);
   $("fxLive").onclick = async () => {
@@ -137,6 +138,12 @@
     S.use = { ...A.USAGE.full.use }; S.usage = S.active === 100 ? "full" : "custom";
     const n = N(), p = S.plan, P = A.plan(p), b = A.breakdown(p, S, n), be = A.breakEven(p, S);
     seg("planSeg", A.PLANS.map(x => [x.id, `${x.name} ₹${num(S.prices[x.id])}`]), p, v => S.plan = v);
+    $("planPriceLabel").textContent = `${P.name} selling price (₹/student/yr)`;
+    chips("planPriceChips", [299, 399, 499, 599, 799, 999], S.prices[p], v => S.prices[p] = v, v => "₹" + num(v));
+    const pAdj = [b.off ? `${b.off}% offer` : "", b.yr ? `${b.yr}% yearly discount` : "", b.topup > 0 ? "minimum college fee" : ""].filter(Boolean);
+    $("planPriceNote").textContent = b.price !== S.prices[p]
+      ? `Effective selling price after ${pAdj.join(" + ")}: ${inr(b.price)}/student/yr.`
+      : `Editable for each plan (${P.name} price: ${inr(S.prices[p])}/student/yr).`;
     seg("usageSeg", [[50, "50%"], [60, "60%"], [70, "70%"], [80, "80%"], [90, "90%"], [100, "100% (worst case)"]], S.active, v => { S.active = +v; S.use = { ...A.USAGE.full.use }; S.usage = S.active === 100 ? "full" : "custom"; });
     const act = S.active / 100;
     $("usageLine").innerHTML = S.active === 100
