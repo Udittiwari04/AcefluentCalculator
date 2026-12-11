@@ -145,3 +145,14 @@ test("Cognito Essentials overage and egress are included above free tiers", () =
   assert.ok(t10k.lines[7].usd < 40);
   assert.ok(t50k.lines[7].usd > expected50kCognito + 100);
 });
+
+test("includeTeam toggle zeroes team pay in monthly, fixed, and breakdown totals while preserving inputs", () => {
+  const on = fresh(), off = { ...fresh(), includeTeam: false };
+  assert.ok(A.teamMonth(on) > 0);
+  assert.equal(A.teamMonth(off), 0);
+  assert.equal(A.fixedMonth(on) - A.fixedMonth(off), A.teamMonth(on));
+  const bOn = A.breakdown("core", on, 10000), bOff = A.breakdown("core", off, 10000);
+  assert.equal(bOff.items.find(i => i.id === "team").value, 0);
+  assert.ok(Math.abs((bOn.cost - bOff.cost) - bOn.items.find(i => i.id === "team").value) < 1e-9);
+  assert.equal(off.team.ceo, on.team.ceo);
+});

@@ -140,6 +140,7 @@
     plan: "core", offer: "list", prices: { lite: 399, core: 499, pro: 599 },
     newStudents: 10000, startStudents: 1465, collegeSize: 1000,
     team: Object.fromEntries(TEAM.map(t => [t.id, t.pay])),
+    includeTeam: true,
     over: Object.fromEntries(OVERHEAD.map(o => [o.id, o.amt])),
     brand: 15000, cac: 25000, stayYears: 2, comm: 5, support: 1500, reserve: 5,
     servers: "small", model: "nova2", spare: 1, pay: "year", yearlyDisc: 0, minFee: 300000,
@@ -182,7 +183,7 @@
   // Server size follows ACTIVE students: N onboarded students load the servers like N x active / 70.5% at the measured pattern.
   const loadOf = (N, s) => N * (s.active ?? ACTIVE_AT_CALIBRATION) / ACTIVE_AT_CALIBRATION;
   const serversMonth = (N, s) => lerp(SERVERS[s.servers].pts, loadOf(N, s)) * BUF * s.fx * gstK(s);
-  const teamMonth = s => sum(s.team);
+  const teamMonth = s => s.includeTeam === false ? 0 : sum(s.team);
   const overMonth = s => sum(s.over);
   const fixedMonth = s => teamMonth(s) + overMonth(s) + s.brand; // spent every month whatever the student count
 

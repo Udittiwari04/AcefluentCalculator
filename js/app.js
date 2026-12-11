@@ -154,6 +154,7 @@
     seg("offerSeg", A.OFFERS.map(o => [o.id, o.off ? `${o.name} −${o.off}%` : o.name]), S.offer, v => S.offer = v);
     seg("srvSeg", Object.entries(A.SERVERS).map(([k, v]) => [k, v.name]), S.servers, v => S.servers = v);
     seg("modelSeg", Object.entries(A.MODELS).map(([k, v]) => [k, v.name]), S.model, v => S.model = v);
+    seg("teamSeg", [["on", "Included (On)"], ["off", "Excluded (Off)"]], S.includeTeam === false ? "off" : "on", v => S.includeTeam = v === "on");
     seg("paySeg", [["year", S.yearlyDisc > 0 ? `Yearly upfront (−${S.yearlyDisc}%)` : "Yearly upfront"], ["sem", "Each semester"]], S.pay, v => S.pay = v);
     seg("cutSeg", [["auto", "Automatic plan"], ["manual", "My own cuts"]], ui.cutMode, v => { if (v === "manual" && !anyCut(ui.manual)) ui.manual = { ...A.autoCuts(S.plan, S, N(), S.costTarget).cuts }; ui.cutMode = v; });
     chips("newChips", [2000, 5000, 10000, 20000], S.newStudents, v => S.newStudents = v);
@@ -206,11 +207,13 @@
     // Share of our total cost per student, for every amount in Step 2.
     const share = v => `${inr(v)} per student a year · <b>${(b.cost > 0 ? v / b.cost * 100 : 0).toFixed(1)}%</b> of our cost`;
     const item = id => b.items.find(i => i.id === id).value;
-    A.TEAM.forEach(t => $("sh-t-" + t.id).innerHTML = share(S.team[t.id] * 12 / n));
+    const teamOn = S.includeTeam !== false;
+    $("teamTbl").style.opacity = teamOn ? "" : "0.45";
+    A.TEAM.forEach(t => $("sh-t-" + t.id).innerHTML = teamOn ? share(S.team[t.id] * 12 / n) : "Excluded (₹0 in total)");
     A.OVERHEAD.forEach(o => $("sh-o-" + o.id).innerHTML = share(S.over[o.id] * 12 / n));
     ["brand", "cac", "comm", "support", "reserve"].forEach(k => $("sh-f-" + k).innerHTML = share(item(k)));
     $("sh-f-stayYears").innerHTML = `Winning a college: ${inr(S.cac / Math.max(1, S.stayYears))} a year per college`;
-    $("teamTotal").innerHTML = `${inr(tm)} <small>(${pct(tm * 12 / n, b.cost)} of cost)</small>`;
+    $("teamTotal").innerHTML = `${inr(tm)} <small>(${teamOn ? `${pct(tm * 12 / n, b.cost)} of cost` : "excluded"})</small>`;
     $("overTotal").innerHTML = `${inr(om)} <small>(${pct(om * 12 / n, b.cost)} of cost)</small>`;
     $("fixedLine").innerHTML = `<b>${inr(fm)} a month, ${inrS(fm * 12)} a year</b>Fixed spending before cloud and per-college costs: team ${inr(tm)}, office and tools ${inr(om)}, brand marketing ${inr(S.brand)}. At ${num(n)} students that is ${inr(fm * 12 / n)} per student a year: <strong>${pct(fm * 12 / n, b.cost)} of our cost</strong> and <strong>${pct(fm * 12 / n, b.price)} of the price</strong>.`;
     const sm = A.serversMonth(n, S), aiY = A.aiYear(p, S), aiT = Object.values(aiY).reduce((a, c) => a + c, 0);
